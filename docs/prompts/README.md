@@ -1,0 +1,9 @@
+# Prompt ledger
+
+Every prompt the manager writes is saved in this folder. The prompt ID is the file name without `.md`. Branch names and commit messages carry the prompt ID, so every commit traces back to its prompt.
+
+Status values: Ready, Running, Done, Reviewed, Merged.
+
+| Prompt ID | Task | Run by | Branch | Commit | Status |
+| --- | --- | --- | --- | --- | --- |
+| `s00_skeleton` | Sprint 0: project skeleton, config module, tooling, docs | Engineer A | `main` (first commit) | - | Ready |

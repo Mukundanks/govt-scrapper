@@ -1,0 +1,292 @@
+"""Tests for loading and checking site settings files."""
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+from lsg_scraper.config import (
+    ColumnKind,
+    ConfigError,
+    SiteConfig,
+    find_site_config,
+    load_site_config,
+)
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SITES_DIR = PROJECT_ROOT / "sites"
+REAL_SETTINGS = SITES_DIR / "lsgkerala_websites.toml"
+
+
+def _write_modified(tmp_path: Path, old: str, new: str) -> Path:
+    """Write a copy of the real settings file with one piece of text replaced."""
+    text = REAL_SETTINGS.read_text(encoding="utf-8")
+    # Fail loudly if the test's "old" text is not in the file (a broken test).
+    assert text.count(old) == 1, f"test setup: {old!r} must appear exactly once"
+    path = tmp_path / "modified.toml"
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    return path
+
+
+def _expect_error(path: Path, key: str) -> ConfigError:
+    """Load ``path``, expect a ConfigError for ``key``, and return it."""
+    with pytest.raises(ConfigError) as caught:
+        load_site_config(path)
+    error = caught.value
+    assert error.key == key, f"expected key {key!r}, got {error.key!r}: {error}"
+    # The message must name both the file and the key.
+    assert str(path) in str(error)
+    assert key in str(error)
+    return error
+
+
+# ---------------------------------------------------------------------------
+# The real settings file
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def real_config() -> SiteConfig:
+    return load_site_config(REAL_SETTINGS)
+
+
+def test_real_site_id(real_config: SiteConfig) -> None:
+    assert real_config.site.id == "lsgkerala_websites"
+    assert real_config.source_path == REAL_SETTINGS
+
+
+def test_real_first_page_url(real_config: SiteConfig) -> None:
+    assert real_config.fetch.first_page_url == (
+        "https://lsgkerala.gov.in/en/website/web?page=%2C%2C%2C0"
+    )
+
+
+def test_real_fetch_values(real_config: SiteConfig) -> None:
+    assert real_config.fetch.fallback_last_page == 59
+    assert real_config.fetch.delay_seconds == 5.0
+    assert real_config.fetch.retry_backoff_seconds == (10.0, 20.0, 40.0)
+
+
+def test_real_columns_in_order(real_config: SiteConfig) -> None:
+    names = [column.name for column in real_config.columns]
+    assert names == ["Slno", "Localbody Name", "Localbody Code", "Website"]
+    assert real_config.columns[0].kind is ColumnKind.ROW_NUMBER
+
+
+def test_real_website_template(real_config: SiteConfig) -> None:
+    website = real_config.columns[3]
+    assert website.name == "Website"
+    assert website.template == "https://{text}/"
+
+
+def test_real_validation_values(real_config: SiteConfig) -> None:
+    assert real_config.validation.expected_total_rows == 1200
+    assert real_config.validation.expected_prefix_counts == (
+        ("B", 152),
+        ("C", 6),
+        ("D", 14),
+        ("G", 941),
+        ("M", 87),
+    )
+
+
+def test_real_output_values(real_config: SiteConfig) -> None:
+    assert real_config.output.encoding == "utf-8-sig"
+    assert real_config.output.ledger_tracked_columns == (
+        ("Localbody Name", "name_changed"),
+        ("Website", "website_changed"),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Reading errors: missing key, unknown key, wrong type, invalid TOML
+# ---------------------------------------------------------------------------
+
+
+def test_missing_key(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "max_pages = 100\n", "")
+    _expect_error(path, "fetch.max_pages")
+
+
+def test_missing_table(tmp_path: Path) -> None:
+    path = _write_modified(
+        tmp_path,
+        '[site]\nid = "lsgkerala_websites"\n',
+        'id = "lsgkerala_websites"\n',
+    )
+    # Without the [site] header, "id" lands in the top level as an unknown key,
+    # but the missing "site" table is reported first.
+    _expect_error(path, "site")
+
+
+def test_unknown_key(tmp_path: Path) -> None:
+    path = _write_modified(
+        tmp_path, "delay_seconds = 5.0\n", "delay_seconds = 5.0\ndelay_second = 5.0\n"
+    )
+    _expect_error(path, "fetch.delay_second")
+
+
+def test_unknown_key_in_column(tmp_path: Path) -> None:
+    path = _write_modified(
+        tmp_path, 'template = "https://{text}/"\n', 'template = "https://{text}/"\ncolour = "red"\n'
+    )
+    _expect_error(path, "columns[3].colour")
+
+
+def test_wrong_type(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "max_pages = 100", 'max_pages = "100"')
+    _expect_error(path, "fetch.max_pages")
+
+
+def test_wrong_type_in_list(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "[429, 500,", '["429", 500,')
+    _expect_error(path, "fetch.retry_status_codes[0]")
+
+
+def test_bool_is_not_an_int(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "max_retries = 3", "max_retries = true")
+    _expect_error(path, "fetch.max_retries")
+
+
+def test_bool_is_not_a_float(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "delay_seconds = 5.0", "delay_seconds = true")
+    _expect_error(path, "fetch.delay_seconds")
+
+
+def test_int_is_accepted_for_float(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "delay_seconds = 5.0", "delay_seconds = 5")
+    config = load_site_config(path)
+    assert config.fetch.delay_seconds == 5.0
+    assert isinstance(config.fetch.delay_seconds, float)
+
+
+def test_invalid_toml(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "[fetch]", "[fetch")
+    error = _expect_error(path, "(toml syntax)")
+    assert "invalid TOML" in str(error)
+
+
+def test_unknown_column_kind(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'kind = "row_number"\n', 'kind = "counter"\n')
+    _expect_error(path, "columns[0].kind")
+
+
+# ---------------------------------------------------------------------------
+# Checking rules
+# ---------------------------------------------------------------------------
+
+
+def test_rule_5_backoff_count_must_match_retries(tmp_path: Path) -> None:
+    path = _write_modified(
+        tmp_path,
+        "retry_backoff_seconds = [10.0, 20.0, 40.0]",
+        "retry_backoff_seconds = [10.0, 20.0]",
+    )
+    _expect_error(path, "fetch.retry_backoff_seconds")
+
+
+def test_rule_5_negative_retries(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "max_retries = 3", "max_retries = -1")
+    _expect_error(path, "fetch.max_retries")
+
+
+def test_rule_9_no_row_number_column(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'kind = "row_number"\n', 'kind = "cell_text"\n')
+    error = _expect_error(path, "columns")
+    assert "row_number" in str(error)
+
+
+def test_rule_9_two_row_number_columns(tmp_path: Path) -> None:
+    path = _write_modified(
+        tmp_path,
+        '[[columns]]\nname = "Website"\nkind = "cell_text"\nsource_header = "Website"\n'
+        'template = "https://{text}/"\n',
+        '[[columns]]\nname = "Row"\nkind = "row_number"\n',
+    )
+    _expect_error(path, "columns")
+
+
+def test_rule_9_row_number_with_template(tmp_path: Path) -> None:
+    path = _write_modified(
+        tmp_path, 'kind = "row_number"\n', 'kind = "row_number"\ntemplate = "{text}"\n'
+    )
+    _expect_error(path, "columns[0].template")
+
+
+def test_rule_10_unknown_template_field(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'template = "https://{text}/"', 'template = "https://{host}/"')
+    _expect_error(path, "columns[3].template")
+
+
+def test_rule_10_template_without_text(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'template = "https://{text}/"', 'template = "https://x/"')
+    _expect_error(path, "columns[3].template")
+
+
+def test_rule_10_broken_template(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'template = "https://{text}/"', 'template = "https://{text/"')
+    _expect_error(path, "columns[3].template")
+
+
+def test_rule_10_source_header_not_in_expected_headers(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'source_header = "Website"', 'source_header = "Web site"')
+    _expect_error(path, "columns[3].source_header")
+
+
+def test_rule_10_cell_text_without_source_header(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'source_header = "Website"\n', "")
+    _expect_error(path, "columns[3].source_header")
+
+
+def test_rule_11_sort_by_must_be_cell_text(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'sort_by = "Localbody Code"', 'sort_by = "Slno"')
+    _expect_error(path, "output.sort_by")
+
+
+def test_rule_11_tracked_column_must_exist(tmp_path: Path) -> None:
+    path = _write_modified(
+        tmp_path, '"Website" = "website_changed"', '"Web site" = "website_changed"'
+    )
+    _expect_error(path, "output.ledger_tracked_columns.Web site")
+
+
+def test_rule_14_counts_must_add_up(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "B = 152", "B = 151")
+    error = _expect_error(path, "validation.expected_prefix_counts")
+    assert "1199" in str(error)
+
+
+def test_rule_14_prefix_must_be_one_uppercase_letter(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "C = 6", "c = 6")
+    _expect_error(path, "validation.expected_prefix_counts.c")
+
+
+def test_rule_14_count_must_not_be_negative(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "C = 6\nD = 14", "C = -6\nD = 26")
+    _expect_error(path, "validation.expected_prefix_counts.C")
+
+
+# ---------------------------------------------------------------------------
+# find_site_config
+# ---------------------------------------------------------------------------
+
+
+def test_find_site_config_good_id() -> None:
+    assert find_site_config("lsgkerala_websites", SITES_DIR) == REAL_SETTINGS
+
+
+def test_find_site_config_refuses_path_tricks(tmp_path: Path) -> None:
+    # Put a real file where "../evil" would point, to prove the id check stops it.
+    sites_dir = tmp_path / "sites"
+    sites_dir.mkdir()
+    shutil.copy(REAL_SETTINGS, tmp_path / "evil.toml")
+    with pytest.raises(ConfigError) as caught:
+        find_site_config("../evil", sites_dir)
+    assert caught.value.key == "site_id"
+
+
+def test_find_site_config_missing_file(tmp_path: Path) -> None:
+    with pytest.raises(ConfigError) as caught:
+        find_site_config("no_such_site", tmp_path)
+    assert caught.value.key == "site_id"
+    assert "no_such_site" in str(caught.value)

@@ -1,0 +1,95 @@
+# lsg-scraper
+
+A small Python tool that downloads HTML tables from public web pages, politely,
+and saves them as a CSV file. It has a simple local web UI that shows a run's
+progress.
+
+The first site is the list of local body websites on
+[lsgkerala.gov.in](https://lsgkerala.gov.in/en/website/web). More sites can be
+added later with a settings file, as long as the table is in the page's plain
+HTML.
+
+## Status
+
+Sprint 0 skeleton. Not working yet.
+
+## Requirements
+
+- Python 3.12 or newer (tested on 3.15.2)
+- [uv](https://docs.astral.sh/uv/)
+
+## Setup
+
+```powershell
+uv sync
+uv run pre-commit install
+```
+
+## Check the code
+
+Runs lint (ruff), format check (ruff), type check (mypy) and tests (pytest):
+
+```powershell
+uv run python scripts/check.py
+```
+
+## Planned use (from Sprint 2)
+
+Start the local web UI, then press **Start**:
+
+```powershell
+uv run lsg-scraper ui
+```
+
+Or run from the command line:
+
+```powershell
+uv run lsg-scraper run lsgkerala_websites
+```
+
+## Where output goes
+
+- `output/localbody_codes_and_names.csv`: the data, sorted by Localbody Code.
+- `output/localbody_codes_and_names_ledger.csv`: a history of every run and every change.
+- `cache/<site id>/<run timestamp>/`: the raw downloaded pages, for troubleshooting.
+  Not committed to git.
+
+See [output/README.md](output/README.md).
+
+## Updating the expected counts
+
+The government sometimes adds local bodies, or promotes one (for example a
+municipality becomes a corporation). When that happens, a run refuses to save,
+because a count no longer matches. This is on purpose: the tool never writes
+data it cannot prove is right.
+
+1. Run the tool. The UI shows which counts do not match and the numbers found.
+2. Check the official source to confirm the change is real (not a scraping fault).
+3. Update the expected numbers in the site settings file
+   (for example `sites/lsgkerala_websites.toml`, table `[validation.expected_prefix_counts]`,
+   and `expected_total_rows` if the total changed).
+4. Run again. The ledger records the added or removed local bodies.
+5. If publishing, commit the settings change together with the new CSV and
+   ledger, and say why in the commit message.
+
+Example: a municipality is promoted to a corporation. Its code changes from
+`M...` to `C...`. Check the official notice, then lower `M` by 1 and raise `C`
+by 1. The total stays the same. On the next run the ledger shows one `removed`
+line (the old `M` code) and one `added` line (the new `C` code).
+
+## Politeness rules
+
+- One request at a time, never in parallel.
+- 5 seconds between requests, plus a random 0 to 2 seconds.
+- robots.txt is read at the start of every run and obeyed.
+- At most 3 retries, with growing waits, and only for temporary errors.
+- TLS certificate checking is always on.
+- Tests never contact a live site; they use saved sample pages.
+
+## Licence
+
+Licence: not chosen yet.
+
+## Specification
+
+The full requirements are in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).

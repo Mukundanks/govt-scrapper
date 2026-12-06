@@ -1,0 +1,9 @@
+# Normalise text files to LF in the repository.
+* text=auto eol=lf
+
+# Saved web pages are kept byte for byte (CRLF, trailing spaces). Never convert.
+docs/source_samples/** -text
+tests/fixtures/** -text
+
+# Generated CSV output is written by Python's csv module. Never convert.
+output/*.csv -text

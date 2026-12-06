@@ -1,0 +1,25 @@
+# Virtual environment created by uv.
+.venv/
+
+# Python bytecode.
+__pycache__/
+*.py[cod]
+
+# Tool caches.
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Build artefacts.
+build/
+dist/
+*.egg-info/
+
+# Local secrets. Never commit these.
+.env
+.env.*
+
+# Downloaded raw pages (spec section 6). Kept locally for troubleshooting only.
+cache/
+
+# Note: output/ is NOT ignored. The CSV and ledger are committed (spec section 11).

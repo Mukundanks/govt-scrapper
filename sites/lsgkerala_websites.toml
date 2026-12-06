@@ -1,0 +1,89 @@
+# Site settings for the lsgkerala.gov.in list of local body websites.
+# Field reference and how to update the expected counts: sites/README.md
+
+[site]
+id = "lsgkerala_websites"
+display_name = "Kerala local body websites (lsgkerala.gov.in)"
+
+[fetch]
+first_page_url = "https://lsgkerala.gov.in/en/website/web?page=%2C%2C%2C0"
+# {page_number} is replaced by 0, 1, 2 ... Used only when the Next link is missing.
+page_url_template = "https://lsgkerala.gov.in/en/website/web?page=%2C%2C%2C{page_number}"
+fallback_first_page = 0
+fallback_last_page = 59
+next_link_selector = "li.pager__item--next a"
+last_link_selector = "li.pager__item--last a"
+max_pages = 100
+user_agent = "lsg-scraper/0.1"
+delay_seconds = 5.0
+jitter_seconds = 2.0
+timeout_seconds = 30.0
+max_retries = 3
+retry_backoff_seconds = [10.0, 20.0, 40.0]
+retry_after_cap_seconds = 120.0
+retry_status_codes = [429, 500, 502, 503, 504]
+
+[table]
+selector = "table.responsive-enabled"
+expected_headers = ["Slno", "Localbody Name", "Localbody Code", "Website"]
+# The site's own serial number column. Must run 1..N with no gaps (spec check 3).
+source_serial_header = "Slno"
+
+# Output columns, in order.
+# kind = "row_number": renumbered 1..N after sorting.
+# kind = "cell_text": the cell's text, placed into the template at {text}.
+[[columns]]
+name = "Slno"
+kind = "row_number"
+
+[[columns]]
+name = "Localbody Name"
+kind = "cell_text"
+source_header = "Localbody Name"
+template = "{text}"
+
+[[columns]]
+name = "Localbody Code"
+kind = "cell_text"
+source_header = "Localbody Code"
+template = "{text}"
+
+[[columns]]
+name = "Website"
+kind = "cell_text"
+source_header = "Website"
+template = "https://{text}/"
+
+[output]
+directory = "output"
+csv_file_name = "localbody_codes_and_names.csv"
+ledger_file_name = "localbody_codes_and_names_ledger.csv"
+encoding = "utf-8-sig"
+sort_by = "Localbody Code"
+ledger_key_column = "Localbody Code"
+ledger_key_header = "localbody_code"
+timestamp_utc_offset = "+05:30"
+
+# Output column -> ledger change type when that column's value changes.
+[output.ledger_tracked_columns]
+"Localbody Name" = "name_changed"
+"Website" = "website_changed"
+
+[validation]
+expected_total_rows = 1200
+code_column = "Localbody Code"
+code_pattern = "^[BCDGM][0-9]{6}$"
+unique_columns = ["Localbody Code"]
+required_non_empty_headers = ["Localbody Name", "Localbody Code", "Website"]
+
+# Expected number of rows per first letter of the code.
+# B = Block Panchayat, C = Corporation, D = District Panchayat,
+# G = Grama Panchayat, M = Municipality.
+# When the government adds or promotes a local body, update these
+# numbers after checking the official source (see sites/README.md).
+[validation.expected_prefix_counts]
+B = 152
+C = 6
+D = 14
+G = 941
+M = 87
