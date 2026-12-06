@@ -8,7 +8,7 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - Sprint 0 (`s00_skeleton`, Engineer A) is merged on `main` as `236ad6c` and was reviewed by the manager. The manager re-ran `uv run python scripts/check.py` (4 of 4 PASS, 52 tests), checked the sample page hashes, the clean tree, and that the client's email is in no tracked file.
 - Working: the `config` module (loading and 16 checks), tooling, architecture tests, network block in tests.
 - Stubs: `fetching`, `parsing`, `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- Next: the config prompt (fix queue item 1), then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
+- Next: the client commits the `s00_config_checks` prompt and runs it with Engineer A (fix queue item 1), then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
 
 ## Locked decisions
 
@@ -46,10 +46,11 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 
 ## Fix queue
 
-1. Config prompt for O-03 and O-04 (Engineer A, before Sprint 1). Not written yet; written when the client asks.
+1. Config prompt for O-03 and O-04 (Engineer A, before Sprint 1): `docs/prompts/s00_config_checks.md`, written 2026-12-06, status Ready.
 
 ## Session log (newest first)
 
+- 2026-12-06: `s00_config_checks` prompt written (rules 17 to 19). Pre-flight: baseline 52 tests, replacement strings each appear once in the site file, reserved names equal `ChangeType`.
 - 2026-12-06: Manager files committed on `main`.
 - 2026-12-06: Client accepted O-01 to O-04 as recommended. D-001 accepted.
 - 2026-12-06: Sprint 0 reviewed and accepted. Created this file, `docs/MISTAKES_AND_DRIFTS.md` (M-001, M-002, D-001) and `docs/BUG_LOG.md`. Ledger updated.
