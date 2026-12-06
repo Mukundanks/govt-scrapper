@@ -13,7 +13,7 @@ Both stages name the settings file and the key at fault in the error.
 import re
 import string
 import tomllib
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from lsg_scraper.config.errors import ConfigError
@@ -33,9 +33,18 @@ from lsg_scraper.config.models import (
 _IDENTIFIER_PATTERN = re.compile(r"[a-z0-9_]+")
 _UTC_OFFSET_PATTERN = re.compile(r"[+-][0-9]{2}:[0-9]{2}")
 _PREFIX_PATTERN = re.compile(r"[A-Z]")
+# A plain file name starts with a letter or digit and has no folder separators or spaces.
+_FILE_NAME_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 
 # The one placeholder allowed in a column template.
 _TEMPLATE_FIELD = "text"
+
+# Ledger change types that do not depend on a column. Must equal the values
+# of lsg_scraper.output.ledger.ChangeType. config may not import output
+# (spec section 10), so a test checks that the two lists match.
+RESERVED_CHANGE_TYPES: frozenset[str] = frozenset(
+    {"initial_load", "added", "removed", "no_changes"}
+)
 
 
 # ---------------------------------------------------------------------------
@@ -322,12 +331,20 @@ def _read_site_config(path: Path, data: dict[str, Any]) -> SiteConfig:
 
 
 def _check_site(config: SiteConfig) -> None:
-    """Rule 1: the site id is safe to use in file and folder names."""
+    """Rules 1 and 17: the site id is safe and matches the file name."""
     if not _IDENTIFIER_PATTERN.fullmatch(config.site.id):
         raise ConfigError(
             config.source_path,
             "site.id",
             f"must use only a-z, 0-9 and _, found {config.site.id!r}",
+        )
+    # Rule 17: the id must equal the file name without ".toml", so that
+    # find_site_config("<id>") always finds the file that declares that id.
+    if config.site.id != config.source_path.stem:
+        raise ConfigError(
+            config.source_path,
+            "site.id",
+            f"must match the file name {config.source_path.stem!r}, found {config.site.id!r}",
         )
 
 
@@ -560,6 +577,60 @@ def _check_output(config: SiteConfig) -> None:
         )
 
 
+def _check_change_types(config: SiteConfig) -> None:
+    """Rule 18: ledger change types are well formed and not built-in names."""
+    path = config.source_path
+    for column_name, change_type in config.output.ledger_tracked_columns:
+        key = f"output.ledger_tracked_columns.{column_name}"
+        if not _IDENTIFIER_PATTERN.fullmatch(change_type):
+            raise ConfigError(
+                path, key, f"change type must use only a-z, 0-9 and _, found {change_type!r}"
+            )
+        # A built-in name would make a column change look like, for example,
+        # an "added" line in the ledger.
+        if change_type in RESERVED_CHANGE_TYPES:
+            raise ConfigError(
+                path,
+                key,
+                f"change type {change_type!r} is a built-in ledger change type; "
+                "choose another name",
+            )
+
+
+def _check_output_paths(config: SiteConfig) -> None:
+    """Rule 19: the output folder is relative and the file names are plain."""
+    path = config.source_path
+    output = config.output
+
+    directory = output.directory
+    if directory.strip() == "":
+        raise ConfigError(path, "output.directory", "must not be empty")
+    # PureWindowsPath understands both / and \ and drive letters, so the
+    # check gives the same answer on Windows and Linux.
+    directory_path = PureWindowsPath(directory)
+    if directory_path.drive or directory_path.root:
+        raise ConfigError(
+            path,
+            "output.directory",
+            f"must be a relative path (no drive letter, no leading / or \\), found {directory!r}",
+        )
+    if ".." in directory_path.parts:
+        raise ConfigError(path, "output.directory", f"must not contain '..', found {directory!r}")
+
+    file_names = {
+        "output.csv_file_name": output.csv_file_name,
+        "output.ledger_file_name": output.ledger_file_name,
+    }
+    for key, name in file_names.items():
+        if not _FILE_NAME_PATTERN.fullmatch(name):
+            raise ConfigError(
+                path,
+                key,
+                "must be a plain file name (letters, digits, _, . and -, "
+                f"starting with a letter or digit), found {name!r}",
+            )
+
+
 def _duplicates(names: list[str] | tuple[str, ...]) -> list[str]:
     """Return the names that appear more than once, in first-seen order."""
     seen: set[str] = set()
@@ -599,6 +670,8 @@ def load_site_config(path: Path) -> SiteConfig:
     _check_column_references(config)
     _check_validation(config)
     _check_output(config)
+    _check_change_types(config)
+    _check_output_paths(config)
     return config
 
 

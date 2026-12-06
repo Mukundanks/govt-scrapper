@@ -12,6 +12,8 @@ from lsg_scraper.config import (
     find_site_config,
     load_site_config,
 )
+from lsg_scraper.config.loader import RESERVED_CHANGE_TYPES
+from lsg_scraper.output.ledger import ChangeType
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SITES_DIR = PROJECT_ROOT / "sites"
@@ -23,7 +25,8 @@ def _write_modified(tmp_path: Path, old: str, new: str) -> Path:
     text = REAL_SETTINGS.read_text(encoding="utf-8")
     # Fail loudly if the test's "old" text is not in the file (a broken test).
     assert text.count(old) == 1, f"test setup: {old!r} must appear exactly once"
-    path = tmp_path / "modified.toml"
+    # The copy keeps the real file name so rule 17 (site id equals file name) passes.
+    path = tmp_path / REAL_SETTINGS.name
     path.write_text(text.replace(old, new), encoding="utf-8")
     return path
 
@@ -264,6 +267,75 @@ def test_rule_14_prefix_must_be_one_uppercase_letter(tmp_path: Path) -> None:
 def test_rule_14_count_must_not_be_negative(tmp_path: Path) -> None:
     path = _write_modified(tmp_path, "C = 6\nD = 14", "C = -6\nD = 26")
     _expect_error(path, "validation.expected_prefix_counts.C")
+
+
+def test_rule_17_site_id_must_match_file_name(tmp_path: Path) -> None:
+    path = tmp_path / "other_site.toml"
+    path.write_text(REAL_SETTINGS.read_text(encoding="utf-8"), encoding="utf-8")
+    error = _expect_error(path, "site.id")
+    assert "other_site" in str(error)
+    assert "lsgkerala_websites" in str(error)
+
+
+@pytest.mark.parametrize("change_type", ["Website Changed", "", "Website_changed"])
+def test_rule_18_change_type_must_be_well_formed(tmp_path: Path, change_type: str) -> None:
+    path = _write_modified(
+        tmp_path, '"Website" = "website_changed"', f'"Website" = "{change_type}"'
+    )
+    _expect_error(path, "output.ledger_tracked_columns.Website")
+
+
+@pytest.mark.parametrize("change_type", ["initial_load", "added", "removed", "no_changes"])
+def test_rule_18_change_type_must_not_be_built_in(tmp_path: Path, change_type: str) -> None:
+    path = _write_modified(
+        tmp_path, '"Website" = "website_changed"', f'"Website" = "{change_type}"'
+    )
+    error = _expect_error(path, "output.ledger_tracked_columns.Website")
+    assert "built-in" in str(error)
+
+
+def test_rule_18_reserved_names_match_the_ledger() -> None:
+    assert {change_type.value for change_type in ChangeType} == RESERVED_CHANGE_TYPES
+
+
+@pytest.mark.parametrize(
+    "directory", ["", "../output", "output/../../x", "/output", "C:/output", "C:output"]
+)
+def test_rule_19_directory_must_stay_inside_the_project(tmp_path: Path, directory: str) -> None:
+    path = _write_modified(tmp_path, 'directory = "output"', f'directory = "{directory}"')
+    _expect_error(path, "output.directory")
+
+
+@pytest.mark.parametrize(
+    ("key", "old_line", "new_value"),
+    [
+        ("csv_file_name", 'csv_file_name = "localbody_codes_and_names.csv"', "sub/x.csv"),
+        ("csv_file_name", 'csv_file_name = "localbody_codes_and_names.csv"', "../x.csv"),
+        ("csv_file_name", 'csv_file_name = "localbody_codes_and_names.csv"', ".."),
+        ("csv_file_name", 'csv_file_name = "localbody_codes_and_names.csv"', ".hidden.csv"),
+        ("csv_file_name", 'csv_file_name = "localbody_codes_and_names.csv"', ""),
+        (
+            "ledger_file_name",
+            'ledger_file_name = "localbody_codes_and_names_ledger.csv"',
+            "../x.csv",
+        ),
+        (
+            "ledger_file_name",
+            'ledger_file_name = "localbody_codes_and_names_ledger.csv"',
+            "a b.csv",
+        ),
+    ],
+)
+def test_rule_19_file_names_must_be_plain(
+    tmp_path: Path, key: str, old_line: str, new_value: str
+) -> None:
+    path = _write_modified(tmp_path, old_line, f'{key} = "{new_value}"')
+    _expect_error(path, f"output.{key}")
+
+
+def test_rule_19_nested_relative_directory_is_accepted(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, 'directory = "output"', 'directory = "data/output"')
+    assert load_site_config(path).output.directory == "data/output"
 
 
 # ---------------------------------------------------------------------------

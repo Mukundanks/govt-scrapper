@@ -61,9 +61,9 @@ Exactly one column must be `row_number`.
 
 | Key | Meaning |
 | --- | --- |
-| `directory` | Output folder, relative to the project folder. |
-| `csv_file_name` | File name of the main CSV. |
-| `ledger_file_name` | File name of the update ledger. |
+| `directory` | Output folder, relative to the project folder. Must be relative (no drive letter, no leading `/` or `\`), and must not contain `..`. |
+| `csv_file_name` | File name of the main CSV. A plain file name: letters, digits, `_`, `.` and `-`, starting with a letter or digit. |
+| `ledger_file_name` | File name of the update ledger. A plain file name: letters, digits, `_`, `.` and `-`, starting with a letter or digit. |
 | `encoding` | Text encoding. `utf-8-sig` is UTF-8 with a BOM, which Excel reads correctly. |
 | `sort_by` | Output column to sort by. |
 | `ledger_key_column` | Output column used to match rows between runs. |
@@ -75,6 +75,9 @@ Exactly one column must be `row_number`.
 Each line is `"<output column>" = "<change type>"`. When that column's value
 changes between runs, the ledger records the change type, for example
 `"Website" = "website_changed"`.
+
+A change type uses only `a-z`, `0-9` and `_`, and must not be one of the
+built-in types `initial_load`, `added`, `removed` or `no_changes`.
 
 ### `[validation]`
 
