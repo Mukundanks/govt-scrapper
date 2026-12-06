@@ -7,4 +7,4 @@ Status values: Ready, Running, Done, Reviewed, Merged.
 | Prompt ID | Task | Run by | Branch | Commit | Status |
 | --- | --- | --- | --- | --- | --- |
 | `s00_skeleton` | Sprint 0: project skeleton, config module, tooling, docs | Engineer A | `main` (first commit) | `236ad6c` | Merged (reviewed 2026-12-06) |
-| `s00_config_checks` | Sprint 0 follow-up: config rules 17 to 19 (O-03, O-04) | Engineer A | `feature/s00_config_checks` | | Ready |
+| `s00_config_checks` | Sprint 0 follow-up: config rules 17 to 19 (O-03, O-04) | Engineer A | `feature/s00_config_checks` | `14309fd` | Merged (reviewed 2026-12-06) |

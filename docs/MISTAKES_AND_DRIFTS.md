@@ -24,6 +24,15 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Safeguard: When a prompt uses a generator (`uv init`, templates), list what it writes and say what to keep. Personal data rules are stated in every prompt.
 - Status: Mitigated
 
+### M-003: Prompt gave a test line that ruff rejects (manager prompt error)
+
+- Date: 2026-12-06
+- Prompt: `s00_config_checks`, Step 4c
+- What happened: The prompt gave the assert as `RESERVED_CHANGE_TYPES == {...}`. Ruff's SIM300 rule (constant on the left) rejects that order. Engineer A swapped the two sides, which checks the same thing, with no `noqa` and no rule change, and asked for confirmation.
+- Effect: None. The manager confirmed the swap and re-ran the check script (4 of 4 PASS, 75 tests).
+- Safeguard: When a prompt gives exact code, check that line against the project's ruff rules before sending, or describe the check in words and leave the exact form to the engineer.
+- Status: Mitigated
+
 ## Part B: Drifts
 
 ### D-001: No `authors` field in `pyproject.toml`
