@@ -1,0 +1,38 @@
+# Mistakes and drifts
+
+Part A records mistakes and near misses. Part B records drifts from the approved specification (`docs/REQUIREMENTS.md`). Nothing is deleted; corrections go under the entry.
+
+Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's approval ("Decided by").
+
+## Part A: Mistakes and near misses
+
+### M-001: Hook run before files were staged (manager prompt error)
+
+- Date: 2026-12-06
+- Prompt: `s00_skeleton`, Step 11
+- What happened: The prompt ran `uv run pre-commit run --all-files` before `git add -A`. In a new repository no file is tracked yet, so every hook was skipped and the step checked nothing. Engineer A noticed, ran the hooks again after staging (all passed), and reported it.
+- Effect: None. The hooks also ran at commit time.
+- Safeguard: In future prompts, stage first (`git add`), then run `pre-commit run --all-files`, then commit.
+- Status: Mitigated
+
+### M-002: Prompt did not foresee `uv init` writing the client's email (near miss)
+
+- Date: 2026-12-06
+- Prompt: `s00_skeleton`, Step 2
+- What happened: `uv init` wrote `authors = [{ name, email }]` into `pyproject.toml`, using the git identity. The prompt did not mention this. Engineer A removed the `authors` entry because the prompt forbids the email in any file, and checked that the email is in no committed file.
+- Effect: None. The manager confirmed with `git grep` that the email is not in any tracked file.
+- Safeguard: When a prompt uses a generator (`uv init`, templates), list what it writes and say what to keep. Personal data rules are stated in every prompt.
+- Status: Mitigated
+
+## Part B: Drifts
+
+### D-001: No `authors` field in `pyproject.toml`
+
+- Date: 2026-12-06
+- Original: `uv init` default (`authors` with name and email). The spec says nothing about it.
+- Now: No `authors` field (removed by Engineer A to keep the email out).
+- Why: The client's email must not appear in any file.
+- Question: Add `authors` back with the name only, or leave it out until publishing? (O-01 in `RESUME_HERE.md`.)
+- Decision: Leave it out until the publishing decision.
+- Decided by: Client, 2026-12-06
+- Status: Accepted

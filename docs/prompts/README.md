@@ -6,4 +6,4 @@ Status values: Ready, Running, Done, Reviewed, Merged.
 
 | Prompt ID | Task | Run by | Branch | Commit | Status |
 | --- | --- | --- | --- | --- | --- |
-| `s00_skeleton` | Sprint 0: project skeleton, config module, tooling, docs | Engineer A | `main` (first commit) | - | Ready |
+| `s00_skeleton` | Sprint 0: project skeleton, config module, tooling, docs | Engineer A | `main` (first commit) | `236ad6c` | Merged (reviewed 2026-12-06) |
