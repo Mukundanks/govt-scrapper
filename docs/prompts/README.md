@@ -10,5 +10,5 @@ Status values: Ready, Running, Done, Reviewed, Merged.
 | `s00_config_checks` | Sprint 0 follow-up: config rules 17 to 19 (O-03, O-04) | Engineer A | `feature/s00_config_checks` | `14309fd` | Merged (reviewed 2026-12-06) |
 | `s00_config_checks_2` | Sprint 0 follow-up: config rules 20 to 22 (O-05, O-06, O-07) | Engineer A | `feature/s00_config_checks_2` | `a0448bb` | Merged (reviewed 2026-12-07) |
 | `s00_config_checks_3` | Sprint 0 follow-up: config rules 23 and 24 (O-09, O-10) | Engineer A | `feature/s00_config_checks_3` | `cdf3c1c` | Merged (reviewed 2026-12-07) |
-| `s01_fetching_http_client` | Sprint 1 wave 1: `PoliteHttpClient.get_text` (waits, retries, TLS, decoding) | Engineer A | `feature/s01_fetching_http_client` (worktree) | - | Ready (after O-13 to O-15) |
-| `s01_parsing_table` | Sprint 1 wave 1: `parse_table` (headers and rows of the data table) | Engineer B | `feature/s01_parsing_table` (worktree) | - | Ready (after O-16) |
+| `s01_fetching_http_client` | Sprint 1 wave 1: `PoliteHttpClient.get_text` (waits, retries, TLS, decoding) | Engineer A | `feature/s01_fetching_http_client` (worktree) | - | Ready |
+| `s01_parsing_table` | Sprint 1 wave 1: `parse_table` (headers and rows of the data table) | Engineer B | `feature/s01_parsing_table` (worktree) | - | Ready |

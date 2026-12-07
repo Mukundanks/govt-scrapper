@@ -6,7 +6,7 @@
 | Sprint | 1, wave 1 (runs in parallel with `s01_fetching_http_client`) |
 | Engineer | Engineer B |
 | Branch | `feature/s01_parsing_table`, from `main`, in its own worktree |
-| Status | Ready (after the client accepts O-16) |
+| Status | Ready (O-16 accepted 2026-12-07) |
 | Written by | Manager, 2026-12-07 |
 | Spec | `docs/REQUIREMENTS.md` v1.0, sections 3, 4.1 (C-01) and 5; client decision O-16 in `RESUME_HERE.md` |
 

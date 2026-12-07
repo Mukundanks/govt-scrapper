@@ -11,8 +11,8 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - `s00_config_checks_3` (Engineer A, rules 23 and 24, for O-09 and O-10) is merged on `main` as `cdf3c1c` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 109 tests. Sprint 0 is closed.
 - Working: the `config` module (loading and 24 checks), tooling, architecture tests, network block in tests.
 - Stubs: `fetching`, `parsing`, `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- Sprint 1 wave 1 prompts are written: `s01_fetching_http_client` (Engineer A) and `s01_parsing_table` (Engineer B), each in its own worktree under `D:\Study\open_source\scrapper_worktrees\`. They run after the client decides O-13 to O-16. Not run yet.
-- Next: the client decides O-13 to O-16, then runs both wave 1 prompts in parallel; the manager reviews both reports and merges them.
+- Sprint 1 wave 1 prompts are written: `s01_fetching_http_client` (Engineer A) and `s01_parsing_table` (Engineer B), each in its own worktree under `D:\Study\open_source\scrapper_worktrees\`. The client accepted O-13 to O-16, so both are Ready. Not run yet.
+- Next: the client runs both wave 1 prompts in parallel; the manager reviews both reports and merges them.
 
 ## Sprint 1 plan (waves of two parallel prompts)
 
@@ -48,18 +48,11 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 ## Open items (waiting on the client)
 
-Design points in the Sprint 1 wave 1 prompts that the spec does not settle. The manager's recommendation is in brackets, and the prompts are written to it.
-
-| ID | Question |
-| --- | --- |
-| O-13 | `Retry-After` (spec section 6): the spec says obey it, capped at 120 seconds. If the server asks for less than the backoff (for example 5 seconds against 10), wait the longer one. If it sends a date instead of seconds, ignore it and use the backoff. (Yes to both: always at least as polite as the backoff, and date parsing adds risk for no real gain.) |
-| O-14 | A TLS certificate error: retry it like a connection error, or stop at once? (Stop at once with a clear "certificate" message. Retrying a bad certificate cannot help, and verification is never switched off.) |
-| O-15 | A page whose `Content-Type` has no charset is read as UTF-8 (the site is UTF-8). Bytes that are not valid text stop the run instead of being replaced. (Yes; "do not write wrong data".) |
-| O-16 | Parser strictness: the selector must match exactly one `<table>`; a missing header row or a row with a different number of cells than the header stops the run. (Yes; a misaligned row would put names under the wrong column.) |
+None.
 
 ## Closed items
 
-All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, O-09 to O-11 in `s00_config_checks_2` (decided 2026-12-07), and O-12 in `s00_config_checks_3` (decided 2026-12-07).
+All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, O-09 to O-11 in `s00_config_checks_2` (decided 2026-12-07), O-12 in `s00_config_checks_3` (decided 2026-12-07), and O-13 to O-16 in the Sprint 1 wave 1 prompts (decided 2026-12-07).
 
 | ID | Question | Decision |
 | --- | --- | --- |
@@ -75,6 +68,10 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-10 | A file name ending with a dot (`x.csv.`) is accepted, and Windows strips the dot | Require file names to end with a letter or digit. |
 | O-11 | Rule 22 compares file names, not full paths | No change; both files share one output folder. |
 | O-12 | A folder name in `output.directory` ending with a dot or a space (`data./x`) is accepted; Windows drops it, so the folder name differs between Windows and Linux | No change for now. Add it as a one-line rule if the config checks are touched again. |
+| O-13 | `Retry-After` (spec section 6): the spec says obey it, capped at 120 seconds. If the server asks for less than the backoff (for example 5 seconds against 10), wait the longer one. If it sends a date instead of seconds, ignore it and use the backoff. | Accepted as recommended: yes to both: always at least as polite as the backoff, and date parsing adds risk for no real gain. |
+| O-14 | A TLS certificate error: retry it like a connection error, or stop at once? | Accepted as recommended: stop at once with a clear "certificate" message. Retrying a bad certificate cannot help, and verification is never switched off. |
+| O-15 | A page whose `Content-Type` has no charset is read as UTF-8 (the site is UTF-8). Bytes that are not valid text stop the run instead of being replaced. | Accepted as recommended: yes; "do not write wrong data". |
+| O-16 | Parser strictness: the selector must match exactly one `<table>`; a missing header row or a row with a different number of cells than the header stops the run. | Accepted as recommended: yes; a misaligned row would put names under the wrong column. |
 
 ## Fix queue
 
@@ -84,6 +81,7 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 
 ## Session log (newest first)
 
+- 2026-12-07: Client accepted O-13 to O-16 as recommended. Both wave 1 prompts marked Ready.
 - 2026-12-07: Sprint 1 wave 1 prompts written: `s01_fetching_http_client` (A) and `s01_parsing_table` (B). Both give the full test file (25 and 13 tests) and the expected `git hash-object` of it. Pre-flight on a throw-away copy of `main` (`6ca3e03`) with trial implementations: 109 baseline, 134 / 122 alone, 147 together, ruff, format and mypy strict clean. Traps avoided in the test code: ruff S311 on seeded `random.Random`, ruff RUF036 on union order; a fake adapter skips requests' charset guess, so decoding reads the header itself. `PoliteHttpClient` gains a `clock` parameter for tests. O-13 to O-16 opened.
 - 2026-12-07: Client accepted O-12 as recommended (no change for now).
 - 2026-12-07: `feature/s00_config_checks_3` fast-forwarded into `main` (`cdf3c1c`); check script 4 of 4 PASS, 109 tests. Review notes committed. Sprint 0 closed.
