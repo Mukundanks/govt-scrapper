@@ -46,6 +46,15 @@ RESERVED_CHANGE_TYPES: frozenset[str] = frozenset(
     {"initial_load", "added", "removed", "no_changes"}
 )
 
+# Device names that Windows refuses as file names, with or without an
+# extension (for example con.csv). Checked on every system, so a settings
+# file that works on Linux also works on Windows.
+_WINDOWS_RESERVED_NAMES: frozenset[str] = frozenset(
+    {"CON", "PRN", "AUX", "NUL"}
+    | {f"COM{digit}" for digit in range(10)}
+    | {f"LPT{digit}" for digit in range(10)}
+)
+
 
 # ---------------------------------------------------------------------------
 # Stage 1: reading keys with their types
@@ -578,7 +587,7 @@ def _check_output(config: SiteConfig) -> None:
 
 
 def _check_change_types(config: SiteConfig) -> None:
-    """Rule 18: ledger change types are well formed and not built-in names."""
+    """Rules 18 and 20: change types are well formed, not built-in, and not shared."""
     path = config.source_path
     for column_name, change_type in config.output.ledger_tracked_columns:
         key = f"output.ledger_tracked_columns.{column_name}"
@@ -596,9 +605,20 @@ def _check_change_types(config: SiteConfig) -> None:
                 "choose another name",
             )
 
+    # Rule 20: if two columns shared one change type, a ledger line could not
+    # tell which of the two columns changed.
+    change_types = [change_type for _, change_type in config.output.ledger_tracked_columns]
+    duplicates = _duplicates(change_types)
+    if duplicates:
+        raise ConfigError(
+            path,
+            "output.ledger_tracked_columns",
+            f"each change type may be used by only one column; used more than once: {duplicates}",
+        )
+
 
 def _check_output_paths(config: SiteConfig) -> None:
-    """Rule 19: the output folder is relative and the file names are plain."""
+    """Rules 19, 21 and 22: a relative output folder and plain, safe, different file names."""
     path = config.source_path
     output = config.output
 
@@ -629,6 +649,23 @@ def _check_output_paths(config: SiteConfig) -> None:
                 "must be a plain file name (letters, digits, _, . and -, "
                 f"starting with a letter or digit), found {name!r}",
             )
+        # Rule 21: Windows looks only at the part before the first dot, so
+        # "con.csv" and "con.backup.csv" are refused just like "con".
+        base_name = name.split(".", 1)[0]
+        if base_name.upper() in _WINDOWS_RESERVED_NAMES:
+            raise ConfigError(
+                path, key, f"{name!r} is a reserved device name on Windows; choose another name"
+            )
+
+    # Rule 22: Windows file names ignore case, so "a.csv" and "A.CSV" would be
+    # the same file and one would overwrite the other.
+    if output.csv_file_name.lower() == output.ledger_file_name.lower():
+        raise ConfigError(
+            path,
+            "output.ledger_file_name",
+            "must differ from output.csv_file_name (compared ignoring case), "
+            f"found {output.ledger_file_name!r}",
+        )
 
 
 def _duplicates(names: list[str] | tuple[str, ...]) -> list[str]:

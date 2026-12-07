@@ -338,6 +338,57 @@ def test_rule_19_nested_relative_directory_is_accepted(tmp_path: Path) -> None:
     assert load_site_config(path).output.directory == "data/output"
 
 
+def test_rule_20_change_types_must_differ(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, '"Website" = "website_changed"', '"Website" = "name_changed"')
+    error = _expect_error(path, "output.ledger_tracked_columns")
+    assert "name_changed" in str(error)
+
+
+_CSV_LINE = 'csv_file_name = "localbody_codes_and_names.csv"'
+_LEDGER_LINE = 'ledger_file_name = "localbody_codes_and_names_ledger.csv"'
+_RULE_21_REFUSED = [
+    ("csv_file_name", _CSV_LINE, "con.csv"),
+    ("csv_file_name", _CSV_LINE, "CON.csv"),
+    ("csv_file_name", _CSV_LINE, "nul"),
+    ("csv_file_name", _CSV_LINE, "com1.csv"),
+    ("csv_file_name", _CSV_LINE, "lpt9.backup.csv"),
+    ("csv_file_name", _CSV_LINE, "Aux.csv"),
+    ("ledger_file_name", _LEDGER_LINE, "prn.csv"),
+    ("ledger_file_name", _LEDGER_LINE, "com0.csv"),
+]
+
+
+@pytest.mark.parametrize(
+    ("key", "old_line", "new_value"),
+    _RULE_21_REFUSED,
+    ids=[new_value for _, _, new_value in _RULE_21_REFUSED],
+)
+def test_rule_21_reserved_device_names_are_refused(
+    tmp_path: Path, key: str, old_line: str, new_value: str
+) -> None:
+    path = _write_modified(tmp_path, old_line, f'{key} = "{new_value}"')
+    error = _expect_error(path, f"output.{key}")
+    assert "reserved" in str(error)
+
+
+_RULE_21_ACCEPTED = ["console.csv", "com10.csv", "nullable.csv", "contacts.csv"]
+
+
+@pytest.mark.parametrize("value", _RULE_21_ACCEPTED, ids=_RULE_21_ACCEPTED)
+def test_rule_21_similar_names_are_accepted(tmp_path: Path, value: str) -> None:
+    path = _write_modified(tmp_path, _CSV_LINE, f'csv_file_name = "{value}"')
+    assert load_site_config(path).output.csv_file_name == value
+
+
+_RULE_22_SAME_NAMES = ["localbody_codes_and_names.csv", "LOCALBODY_CODES_AND_NAMES.CSV"]
+
+
+@pytest.mark.parametrize("value", _RULE_22_SAME_NAMES, ids=_RULE_22_SAME_NAMES)
+def test_rule_22_file_names_must_differ(tmp_path: Path, value: str) -> None:
+    path = _write_modified(tmp_path, _LEDGER_LINE, f'ledger_file_name = "{value}"')
+    _expect_error(path, "output.ledger_file_name")
+
+
 # ---------------------------------------------------------------------------
 # find_site_config
 # ---------------------------------------------------------------------------
