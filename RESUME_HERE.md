@@ -9,10 +9,11 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - `s00_config_checks` (Engineer A, rules 17 to 19) is merged on `main` as `14309fd` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 75 tests.
 - `s00_config_checks_2` (Engineer A, rules 20 to 22) is merged on `main` as `a0448bb` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 90 tests.
 - `s00_config_checks_3` (Engineer A, rules 23 and 24, for O-09 and O-10) is merged on `main` as `cdf3c1c` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 109 tests. Sprint 0 is closed.
-- Working: the `config` module (loading and 24 checks), tooling, architecture tests, network block in tests.
-- Stubs: `fetching`, `parsing`, `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- Sprint 1 wave 1 prompts are written: `s01_fetching_http_client` (Engineer A) and `s01_parsing_table` (Engineer B), each in its own worktree under `D:\Study\open_source\scrapper_worktrees\`. The client accepted O-13 to O-16, so both are Ready. Not run yet.
-- Next: the client runs both wave 1 prompts in parallel; the manager reviews both reports and merges them.
+- Sprint 1 wave 1 is merged on `main` and was reviewed by the manager: `s01_fetching_http_client` (Engineer A, `d916538`, fast-forward) and `s01_parsing_table` (Engineer B, `16cf673`, merge commit `1edd952`). Check script on merged `main`: 4 of 4 PASS, 147 tests.
+- Working: the `config` module (loading and 24 checks), `fetching.http_client` (`PoliteHttpClient`), `parsing` (`parse_table`), tooling, architecture tests, network block in tests.
+- Stubs: `fetching` (`robots.py`, `page_discovery.py`, `page_cache.py`), `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
+- The two wave 1 worktree folders under `D:\Study\open_source\scrapper_worktrees\` still exist; they can be removed once the client agrees.
+- Next: the Sprint 1 wave 2 prompts, written when the client asks. Carry-overs for wave 2: the commit rule from M-004 (`git commit -F` from Git Bash, and a VERIFY check that the message starts with `feat(`), and the stale `random_source` docstring in `http_client.py` ("Tests pass a seeded one") goes into Engineer A's wave 2 prompt.
 
 ## Sprint 1 plan (waves of two parallel prompts)
 
@@ -25,7 +26,7 @@ Each wave starts from `main` after the previous wave is merged, so step 1 baseli
 | 3 | (free, or fix prompts) | `validation`: `run_checks` |
 | 4 | (free, or fix prompts) | `output`: `csv_writer.py` and `ledger.py` |
 
-Expected check-script totals after wave 1: 134 (A alone), 122 (B alone), 147 (both merged).
+Wave 1 totals, confirmed: 134 (A alone), 122 (B alone), 147 (both merged).
 
 ## Locked decisions
 
@@ -81,6 +82,8 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 
 ## Session log (newest first)
 
+- 2026-12-07: Wave 1 merged at the client's request: `main` fast-forwarded to `d916538`, then `feature/s01_parsing_table` merged as `1edd952`. Check script on merged `main`: 4 of 4 PASS, 147 tests. M-004 logged.
+- 2026-12-07: Wave 1 reports reviewed against the real branches: both start on `1bdfff6`, change only their 3 allowed files, test files hash to the prompt values, commit messages exact with no BOM and no co-author line, no email in tracked files. Code read against every Step 3 rule. Manager re-ran the check script in a scratch clone: 122 (parsing), 134 (fetching), 147 (both merged, no conflicts). Pre-commit not re-run by the manager. Engineer A's questions answered: no exception chaining needed on the final "gave up" error; an empty charset falls back to UTF-8, as O-15 says. Engineer A amended the first commit to remove a BOM from the message (M-004).
 - 2026-12-07: Client accepted O-13 to O-16 as recommended. Both wave 1 prompts marked Ready.
 - 2026-12-07: Sprint 1 wave 1 prompts written: `s01_fetching_http_client` (A) and `s01_parsing_table` (B). Both give the full test file (25 and 13 tests) and the expected `git hash-object` of it. Pre-flight on a throw-away copy of `main` (`6ca3e03`) with trial implementations: 109 baseline, 134 / 122 alone, 147 together, ruff, format and mypy strict clean. Traps avoided in the test code: ruff S311 on seeded `random.Random`, ruff RUF036 on union order; a fake adapter skips requests' charset guess, so decoding reads the header itself. `PoliteHttpClient` gains a `clock` parameter for tests. O-13 to O-16 opened.
 - 2026-12-07: Client accepted O-12 as recommended (no change for now).

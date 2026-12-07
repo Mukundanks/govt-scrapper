@@ -33,6 +33,15 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Safeguard: When a prompt gives exact code, check that line against the project's ruff rules before sending, or describe the check in words and leave the exact form to the engineer.
 - Status: Mitigated
 
+### M-004: Prompt did not say how to commit, and PowerShell added a BOM to the message (manager prompt gap)
+
+- Date: 2026-12-07
+- Prompt: `s01_fetching_http_client`, Step 6 and COMMIT
+- What happened: The prompt gave the exact commit message but not how to pass it to git. Engineer A's first commit was made from PowerShell, and its message started with a hidden UTF-8 byte-order mark. Engineer A noticed, amended the commit from Bash with the same message (only the message changed), and reported it.
+- Effect: None. The manager checked the first bytes of both wave 1 commit messages: both start with `feat(`.
+- Safeguard: From wave 2 on, prompts say to write the message to a file and commit with `git commit -F <file>` from Git Bash, and a VERIFY step checks that the message starts with `feat(`.
+- Status: Mitigated
+
 ## Part B: Drifts
 
 ### D-001: No `authors` field in `pyproject.toml`
