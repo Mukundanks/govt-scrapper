@@ -7,4 +7,4 @@ May import: `lsg_scraper.config` only.
 
 ## Files
 
-- `table_parser.py`: `parse_table` (BeautifulSoup with `html.parser`), `ParsedTable` and `TableNotFoundError`.
+- `table_parser.py`: `parse_table` (BeautifulSoup with `html.parser`), `ParsedTable`, `TableNotFoundError` and `TableShapeError`. The selector must match exactly one `<table>`. Headers come from the first `thead` row (`th` cells) and rows from the `tbody` rows (`td` cells). A row whose cell count differs from the header row stops the run.
