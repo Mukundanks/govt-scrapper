@@ -16,3 +16,5 @@ Status values: Ready, Running, Done, Reviewed, Merged.
 | `s01_processing_records` | Sprint 1 wave 2: `build_records`, `sort_and_renumber` | Engineer B | `feature/s01_processing_records` (worktree) | `2d7b93e` (merge `7f33334`) | Merged (reviewed 2026-12-07) |
 | `s01_validation_checks` | Sprint 1 wave 3: `run_checks` (the checks of spec section 5) | Engineer B | `feature/s01_validation_checks` (worktree) | `f477555` (merge `20231ba`) | Merged (reviewed 2026-12-07) |
 | `s01_output_files` | Sprint 1 wave 3: `csv_writer.py` and `ledger.py` (D-002: built by Engineer A) | Engineer A | `feature/s01_output_files` (worktree) | `54ea4e6` | Merged (reviewed 2026-12-07) |
+| `s02_pipeline_download_cli` | Sprint 2 pipeline (paired, D-003): `download.py`, `run` and `recheck` in `cli.py` | Engineer A | `feature/s02_pipeline_download_cli` (worktree) | | Ready |
+| `s02_pipeline_finish_runner` | Sprint 2 pipeline (paired, D-003): `finish.py`, `runner.py`, pipeline README | Engineer B | `feature/s02_pipeline_finish_runner` (worktree) | | Ready |

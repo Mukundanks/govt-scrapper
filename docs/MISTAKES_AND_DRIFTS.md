@@ -74,3 +74,14 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Trade-off: `output` bugs now go to Engineer A, not to the owner named in the spec. Engineer A starts `output` without having built `processing`, whose `Record` type it uses; the prompt points to that file.
 - Decided by: Client, 2026-12-07
 - Status: Accepted
+
+### D-003: Sprint 2 built by both engineers together, pipeline first, then web
+
+- Date: 2026-12-07
+- Original: Spec section 12 gives Sprint 2 to Engineer A (`web`) and Engineer B (`pipeline` and command line), working in parallel. Spec section 10 names Engineer B as the owner of `pipeline`.
+- Now: Both engineers build the pipeline together, then both move to `web`. They work at the same time on their own branches, talk directly (session to session, with each keeping a log file), find each other's bugs, and merge each other's branch. Pipeline split: Engineer A owns `download.py` and the `run` and `recheck` commands in `cli.py`; Engineer B owns `finish.py`, `runner.py` and the pipeline README; `run_types.py` is shared. Anything outside a prompt's scope is a change request, checked by the manager and decided by the client.
+- Why: The client wants the pipeline finished sooner, with both engineers on the critical path instead of waiting for each other.
+- What is better: No engineer is idle, and each half is read by a second engineer before the manager's review.
+- Trade-off: More coordination, and engineers merge each other's branches (a new permission, limited to the partner's branch). Bug routing for `pipeline` follows the file owner, not the spec's single owner. The `web` split is decided when its prompts are written.
+- Decided by: Client, 2026-12-07
+- Status: Accepted
