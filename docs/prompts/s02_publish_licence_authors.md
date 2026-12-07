@@ -5,8 +5,8 @@
 | Prompt ID | `s02_publish_licence_authors` |
 | Sprint | 2, between the pipeline and web phases (publishing preparation) |
 | Engineer | Engineer A (built the skeleton and `pyproject.toml`) |
-| Branch | `feature/s02_publish_licence_authors`, from `main` at `a0f97e8`, in its own worktree |
-| Status | Ready |
+| Branch | `feature/s02_publish_licence_authors`, from `main` (it ran from `1f7ff6f`, the commit that added this prompt), in its own worktree |
+| Status | Merged (`9e8a2b5`, fast-forward, 2026-12-07; pushed to GitHub as the first public `main`) |
 | Written by | Manager, 2026-12-07 |
 | Decisions | Client, 2026-12-07: licence MIT; D-001 closed: `authors` = the client (Mukundanks) and Claude (Anthropic) as co-author, names only |
 
