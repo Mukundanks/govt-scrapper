@@ -69,7 +69,6 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 - 2026-12-07: `feature/s00_config_checks_3` fast-forwarded into `main` (`cdf3c1c`); check script 4 of 4 PASS, 109 tests. Review notes committed. Sprint 0 closed.
 - 2026-12-07: `s00_config_checks_3` report reviewed against the real files: the three changed files are byte-identical to the manager's pre-flight copy; manager re-ran the check script on the branch (109 tests) and the 19-test filter; LF line endings; exact commit message; no email in tracked files. Pre-commit not re-run by the manager. O-12 opened.
 - 2026-12-07: Manager's prompt commit `73c1c9d` fast-forwarded into `main` at the client's request (the uncommitted copy of `RESUME_HERE.md` in the main folder was checked to be contained in the commit, then discarded).
-
 - 2026-12-07: `s00_config_checks_3` prompt written (rules 23 and 24). Pre-flight on a throw-away copy of `main` (`67e0b9e`) in the manager's temporary folder: baseline 90 tests; with the prompt's exact code, 4 of 4 PASS and 109 tests; the `-k` filter selects exactly the 19 new tests; the README replacement text appears exactly twice.
 - 2026-12-07: Client accepted O-09 to O-11 as recommended (checks for O-09 and O-10; no change for O-11).
 - 2026-12-07: `feature/s00_config_checks_2` fast-forwarded into `main` (`a0448bb`); check script 4 of 4 PASS, 90 tests. Review notes committed.
