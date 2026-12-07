@@ -1,7 +1,17 @@
-"""Command line for lsg-scraper: ``run``, ``recheck`` and ``ui``."""
+"""Command line for lsg-scraper: ``run``, ``recheck`` and ``ui``.
+
+``run`` and ``recheck`` work from the project folder (the folder the command is
+started in): the site settings are read from its ``sites/`` folder, and
+``cache/`` and ``output/`` are written there. Each new progress status is
+printed once, then the result. The exit code is 0 on success and 1 on failure.
+"""
 
 import argparse
 from collections.abc import Sequence
+from pathlib import Path
+
+from lsg_scraper.pipeline.progress import ProgressSnapshot
+from lsg_scraper.pipeline.runner import RunResult, recheck_saved_run, run_site
 
 DEFAULT_UI_PORT = 5000
 
@@ -63,11 +73,10 @@ def _handle_run(args: argparse.Namespace) -> int:
 
     Returns:
         0 if the run succeeded, 1 otherwise.
-
-    Raises:
-        NotImplementedError: Until Sprint 2.
     """
-    raise NotImplementedError("Sprint 2: Engineer B")
+    project_root = Path.cwd()
+    result = run_site(args.site_id, project_root / "sites", project_root, _StatusPrinter())
+    return _print_result(result)
 
 
 def _handle_recheck(args: argparse.Namespace) -> int:
@@ -78,11 +87,16 @@ def _handle_recheck(args: argparse.Namespace) -> int:
 
     Returns:
         0 if every check passed, 1 otherwise.
-
-    Raises:
-        NotImplementedError: Until Sprint 2.
     """
-    raise NotImplementedError("Sprint 2: Engineer B")
+    project_root = Path.cwd()
+    result = recheck_saved_run(
+        args.site_id,
+        project_root / "sites",
+        project_root,
+        Path(args.run_directory),
+        _StatusPrinter(),
+    )
+    return _print_result(result)
 
 
 def _handle_ui(args: argparse.Namespace) -> int:
@@ -98,3 +112,39 @@ def _handle_ui(args: argparse.Namespace) -> int:
         NotImplementedError: Until Sprint 2.
     """
     raise NotImplementedError("Sprint 2: Engineer B")
+
+
+class _StatusPrinter:
+    """Prints each new status text of a run, one line each.
+
+    The run reports many times with the same status text (for example once
+    before and once after each page), so a text is printed only when it
+    differs from the last one printed.
+    """
+
+    def __init__(self) -> None:
+        """Start with nothing printed yet."""
+        self._last_printed: str | None = None
+
+    def report(self, snapshot: ProgressSnapshot) -> None:
+        """Print the snapshot's status text if it is new.
+
+        Args:
+            snapshot: The current progress of the run.
+        """
+        if snapshot.status_text != self._last_printed:
+            print(snapshot.status_text)
+            self._last_printed = snapshot.status_text
+
+
+def _print_result(result: RunResult) -> int:
+    """Print the run's final message and turn its outcome into an exit code.
+
+    Args:
+        result: The outcome of a run or a re-check.
+
+    Returns:
+        0 if the run succeeded, 1 otherwise.
+    """
+    print(result.message)
+    return 0 if result.succeeded else 1
