@@ -6,7 +6,7 @@
 | Sprint | 1, wave 2 (runs in parallel with `s01_fetching_helpers`) |
 | Engineer | Engineer B |
 | Branch | `feature/s01_processing_records`, from `main`, in its own worktree |
-| Status | Ready (after the client accepts O-19) |
+| Status | Ready (O-19 accepted 2026-12-07) |
 | Written by | Manager, 2026-12-07 |
 | Spec | `docs/REQUIREMENTS.md` v1.0, sections 4.1 and 9; client decision O-19 in `RESUME_HERE.md` |
 

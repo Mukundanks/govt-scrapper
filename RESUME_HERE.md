@@ -13,8 +13,8 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - Working: the `config` module (loading and 24 checks), `fetching.http_client` (`PoliteHttpClient`), `parsing` (`parse_table`), tooling, architecture tests, network block in tests.
 - Stubs: `fetching` (`robots.py`, `page_discovery.py`, `page_cache.py`), `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
 - The two wave 1 worktrees were removed at the client's request (branches kept).
-- Sprint 1 wave 2 prompts are written: `s01_fetching_helpers` (Engineer A, also fixes the stale `random_source` docstring) and `s01_processing_records` (Engineer B). Both use the M-004 commit rule. They run after the client decides O-17 to O-19. Not run yet.
-- Next: the client decides O-17 to O-19, then runs both wave 2 prompts in parallel; the manager reviews and merges them.
+- Sprint 1 wave 2 prompts are written: `s01_fetching_helpers` (Engineer A, also fixes the stale `random_source` docstring) and `s01_processing_records` (Engineer B). Both use the M-004 commit rule. The client accepted O-17 to O-19, so both are Ready. Not run yet.
+- Next: the client runs both wave 2 prompts in parallel; the manager reviews and merges them.
 - Note for Sprint 2 (`pipeline`): decide what a run does when robots.txt itself cannot be downloaded (for example HTTP 404, which by the usual rule means "no rules"). Not decided yet; raise it with the client when the pipeline prompt is written.
 
 ## Sprint 1 plan (waves of two parallel prompts)
@@ -52,17 +52,11 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 ## Open items (waiting on the client)
 
-Design points in the Sprint 1 wave 2 prompts that the spec does not settle. The manager's recommendation is in brackets, and the prompts are written to it.
-
-| ID | Question |
-| --- | --- |
-| O-17 | A Next or Last link that leads to another site, or from `https` to `http`, stops the run instead of being followed. (Yes: robots.txt and politeness are checked for this site only, and the data must come from this site.) |
-| O-18 | Saved pages: a run folder or page file that already exists is never overwritten (the run stops), and pages are saved as UTF-8 text with line endings unchanged. (Yes: two runs never mix, and the saved copy is exactly what was read.) |
-| O-19 | Processing: if any page lacks a column the output needs, the run stops. Sorting is plain text order of `Localbody Code`, and records with equal codes keep their page order (duplicates are then caught by validation check 7). (Yes.) |
+None.
 
 ## Closed items
 
-All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, O-09 to O-11 in `s00_config_checks_2` (decided 2026-12-07), O-12 in `s00_config_checks_3` (decided 2026-12-07), and O-13 to O-16 in the Sprint 1 wave 1 prompts (decided 2026-12-07).
+All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, O-09 to O-11 in `s00_config_checks_2` (decided 2026-12-07), O-12 in `s00_config_checks_3` (decided 2026-12-07), O-13 to O-16 in the Sprint 1 wave 1 prompts, and O-17 to O-19 in the wave 2 prompts (all decided 2026-12-07).
 
 | ID | Question | Decision |
 | --- | --- | --- |
@@ -82,6 +76,9 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-14 | A TLS certificate error: retry it like a connection error, or stop at once? | Accepted as recommended: stop at once with a clear "certificate" message. Retrying a bad certificate cannot help, and verification is never switched off. |
 | O-15 | A page whose `Content-Type` has no charset is read as UTF-8 (the site is UTF-8). Bytes that are not valid text stop the run instead of being replaced. | Accepted as recommended: yes; "do not write wrong data". |
 | O-16 | Parser strictness: the selector must match exactly one `<table>`; a missing header row or a row with a different number of cells than the header stops the run. | Accepted as recommended: yes; a misaligned row would put names under the wrong column. |
+| O-17 | A Next or Last link that leads to another site, or from `https` to `http`, stops the run instead of being followed. | Accepted as recommended: robots.txt and politeness are checked for this site only, and the data must come from this site. |
+| O-18 | Saved pages: a run folder or page file that already exists is never overwritten (the run stops), and pages are saved as UTF-8 text with line endings unchanged. | Accepted as recommended: two runs never mix, and the saved copy is exactly what was read. |
+| O-19 | Processing: if any page lacks a column the output needs, the run stops. Sorting is plain text order of `Localbody Code`, and records with equal codes keep their page order (duplicates are then caught by validation check 7). | Accepted as recommended. |
 
 ## Fix queue
 
@@ -91,6 +88,7 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 
 ## Session log (newest first)
 
+- 2026-12-07: Client accepted O-17 to O-19 as recommended. Both wave 2 prompts marked Ready.
 - 2026-12-07: Wave 1 worktrees removed (clean, merged; branches kept). Sprint 1 wave 2 prompts written: `s01_fetching_helpers` (A, 36 tests in 3 files) and `s01_processing_records` (B, 12 tests). Pre-flight on throw-away clones of `main` (`ae52858`) with trial implementations: 147 baseline, 183 / 159 alone, 195 together, 4 of 4 PASS. Found on the way: `RobotFileParser.parse()` works on given text; page 59 has no Next or Last link; ruff RUF001 rejects the Malayalam sign `ം` in a mixed string (avoided in the test); ruff S101 forbids `assert` in `src/` (prompt says so). O-17 to O-19 opened.
 - 2026-12-07: Wave 1 merged at the client's request: `main` fast-forwarded to `d916538`, then `feature/s01_parsing_table` merged as `1edd952`. Check script on merged `main`: 4 of 4 PASS, 147 tests. M-004 logged.
 - 2026-12-07: Wave 1 reports reviewed against the real branches: both start on `1bdfff6`, change only their 3 allowed files, test files hash to the prompt values, commit messages exact with no BOM and no co-author line, no email in tracked files. Code read against every Step 3 rule. Manager re-ran the check script in a scratch clone: 122 (parsing), 134 (fetching), 147 (both merged, no conflicts). Pre-commit not re-run by the manager. Engineer A's questions answered: no exception chaining needed on the final "gave up" error; an empty charset falls back to UTF-8, as O-15 says. Engineer A amended the first commit to remove a BOM from the message (M-004).
