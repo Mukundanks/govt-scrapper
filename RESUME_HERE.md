@@ -2,7 +2,7 @@
 
 Manager's handoff file for lsg-scraper. Update after every step so a new chat can continue from it.
 
-## Current state (2026-12-06)
+## Current state (2026-12-07)
 
 - Spec: `docs/REQUIREMENTS.md` v1.0, approved 2026-12-06.
 - Sprint 0 (`s00_skeleton`, Engineer A) is merged on `main` as `236ad6c` and was reviewed by the manager. The manager re-ran `uv run python scripts/check.py` (4 of 4 PASS, 52 tests), checked the sample page hashes, the clean tree, and that the client's email is in no tracked file.
@@ -10,7 +10,8 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - `s00_config_checks_2` (Engineer A, rules 20 to 22) is merged on `main` as `a0448bb` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 90 tests.
 - Working: the `config` module (loading and 22 checks), tooling, architecture tests, network block in tests.
 - Stubs: `fetching`, `parsing`, `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- Next: the client decides O-09 to O-11, then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
+- `s00_config_checks_3` (Engineer A, rules 23 and 24, for O-09 and O-10) is written and Ready. Not run yet.
+- Next: the client runs `s00_config_checks_3`; the manager reviews the report. Then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
 
 ## Locked decisions
 
@@ -33,17 +34,11 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 ## Open items (waiting on the client)
 
-Raised by Engineer A under "Noticed but not touched" in `s00_config_checks_2`. The manager's recommendation is in brackets.
-
-| ID | Question |
-| --- | --- |
-| O-09 | `output.directory` may contain a Windows device name such as `con` or `data/nul`; writing would fail with an error, not wrong data. Add a check? (Yes, in the same small prompt as O-10.) |
-| O-10 | A file name ending with a dot (`x.csv.`) is accepted. Windows strips the dot, so it would be the same file as `x.csv`, and rule 22 would miss it. Require file names to end with a letter or digit? (Yes.) |
-| O-11 | Rule 22 compares file names, not full paths. Both files always go in the same `output.directory`, so this is enough. Change? (No.) |
+None.
 
 ## Closed items
 
-All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`.
+All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, and O-09 to O-11 in `s00_config_checks_2` (O-09 to O-11 decided 2026-12-07).
 
 | ID | Question | Decision |
 | --- | --- | --- |
@@ -55,15 +50,20 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-06 | `csv_file_name` and `ledger_file_name` may be the same | Add a check (the two names must differ). |
 | O-07 | Windows reserved names such as `con.csv` pass the file-name rule | Add a check (reject reserved device names). |
 | O-08 | `directory = "."` and folder names with spaces are accepted | No change; both are safe. |
+| O-09 | `output.directory` may contain a Windows device name such as `con` or `data/nul` | Add a check, in the same small prompt as O-10. |
+| O-10 | A file name ending with a dot (`x.csv.`) is accepted, and Windows strips the dot | Require file names to end with a letter or digit. |
+| O-11 | Rule 22 compares file names, not full paths | No change; both files share one output folder. |
 
 ## Fix queue
 
-None.
+1. Config prompt for O-09 and O-10 (Engineer A, before Sprint 1): `s00_config_checks_3`, written 2026-12-07, Ready.
 
 Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s00_config_checks_2` for O-05 to O-07, merged 2026-12-07 as `a0448bb`.
 
 ## Session log (newest first)
 
+- 2026-12-07: `s00_config_checks_3` prompt written (rules 23 and 24). Pre-flight on a throw-away copy of `main` (`67e0b9e`) in the manager's temporary folder: baseline 90 tests; with the prompt's exact code, 4 of 4 PASS and 109 tests; the `-k` filter selects exactly the 19 new tests; the README replacement text appears exactly twice.
+- 2026-12-07: Client accepted O-09 to O-11 as recommended (checks for O-09 and O-10; no change for O-11).
 - 2026-12-07: `feature/s00_config_checks_2` fast-forwarded into `main` (`a0448bb`); check script 4 of 4 PASS, 90 tests. Review notes committed.
 - 2026-12-07: `s00_config_checks_2` report reviewed against the real files: diff matches the prompt, LF line endings, check script (90 tests), hooks, no email. Test helper constants (`_CSV_LINE` and case lists) and the unwrapped README line accepted. O-09 to O-11 opened.
 - 2026-12-06: `s00_config_checks_2` prompt written (rules 20 to 22). Pre-flight: the given constant passes ruff and format; reserved-name cases checked; test filter matches no existing test; baseline 75 tests.
