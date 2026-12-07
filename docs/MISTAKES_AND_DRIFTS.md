@@ -42,6 +42,15 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Safeguard: From wave 2 on, prompts say to write the message to a file and commit with `git commit -F <file>` from Git Bash, and a VERIFY step checks that the message starts with `feat(`.
 - Status: Mitigated
 
+### M-005: VERIFY compared with a moving `main` (manager prompt error)
+
+- Date: 2026-12-07
+- Prompts: `s01_fetching_helpers` and `s01_processing_records`, VERIFY 3
+- What happened: VERIFY 3 used `git diff --stat main`, which compares the branch with `main` as it is at that moment. The client created the worktrees from `ece92cb`; the manager then committed the O-17 to O-19 decisions to `main` (`33702f3`) while the engineers were working. Both diffs showed 4 extra documentation files (the manager's commit, in reverse). Both engineers reported it, showed the correct `main...HEAD` diff, and did not rebase or merge.
+- Effect: None. The manager confirmed each branch's own changes against its base and merged both without conflicts.
+- Safeguard: From wave 3 on, VERIFY uses `git diff --stat main...HEAD` (only the branch's own changes). The manager does not commit to `main` while a wave is running unless the client agrees.
+- Status: Mitigated
+
 ## Part B: Drifts
 
 ### D-001: No `authors` field in `pyproject.toml`

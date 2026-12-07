@@ -10,12 +10,12 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - `s00_config_checks_2` (Engineer A, rules 20 to 22) is merged on `main` as `a0448bb` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 90 tests.
 - `s00_config_checks_3` (Engineer A, rules 23 and 24, for O-09 and O-10) is merged on `main` as `cdf3c1c` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 109 tests. Sprint 0 is closed.
 - Sprint 1 wave 1 is merged on `main` and was reviewed by the manager: `s01_fetching_http_client` (Engineer A, `d916538`, fast-forward) and `s01_parsing_table` (Engineer B, `16cf673`, merge commit `1edd952`). Check script on merged `main`: 4 of 4 PASS, 147 tests.
-- Working: the `config` module (loading and 24 checks), `fetching.http_client` (`PoliteHttpClient`), `parsing` (`parse_table`), tooling, architecture tests, network block in tests.
-- Stubs: `fetching` (`robots.py`, `page_discovery.py`, `page_cache.py`), `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- The two wave 1 worktrees were removed at the client's request (branches kept).
-- Sprint 1 wave 2 prompts are written: `s01_fetching_helpers` (Engineer A, also fixes the stale `random_source` docstring) and `s01_processing_records` (Engineer B). Both use the M-004 commit rule. The client accepted O-17 to O-19, so both are Ready. Not run yet.
-- Next: the client runs both wave 2 prompts in parallel; the manager reviews and merges them.
-- Note for Sprint 2 (`pipeline`): decide what a run does when robots.txt itself cannot be downloaded (for example HTTP 404, which by the usual rule means "no rules"). Not decided yet; raise it with the client when the pipeline prompt is written.
+- Sprint 1 wave 2 is merged on `main` and was reviewed by the manager: `s01_fetching_helpers` (Engineer A, `76896c1`, merge `edc9636`) and `s01_processing_records` (Engineer B, `2d7b93e`, merge `7f33334`). Check script on merged `main`: 4 of 4 PASS, 195 tests.
+- Working: the `config` module (loading and 24 checks), all of `fetching` (`PoliteHttpClient`, robots.txt, page discovery, saved pages), `parsing` (`parse_table`), `processing` (`build_records`, `sort_and_renumber`), tooling, architecture tests, network block in tests.
+- Stubs: `validation`, `output`, `pipeline`, `web`, `cli` handlers.
+- The wave 2 worktrees are unregistered from git, but Windows refused to delete their folders (`D:\Study\open_source\scrapper_worktrees\s01_fetching_helpers` and `...\s01_processing_records`), most likely because the engineer sessions still had them open. They hold only copies and a `.venv`; the client deletes them after closing those sessions.
+- Next: the Sprint 1 wave 3 prompt (Engineer B: `validation`), written when the client asks. Engineer A is free in wave 3.
+- Notes for Sprint 2 (`pipeline`): (1) decide what a run does when robots.txt itself cannot be downloaded (for example HTTP 404, which by the usual rule means "no rules"); raise it with the client when the pipeline prompt is written. (2) The pipeline makes the run timestamp for `PageCache` in a fixed folder-safe format such as `2026-12-07T14-30-00` (answer to Engineer A's wave 2 question about names like `run.`).
 
 ## Sprint 1 plan (waves of two parallel prompts)
 
@@ -29,7 +29,7 @@ Each wave starts from `main` after the previous wave is merged, so step 1 baseli
 | 4 | (free, or fix prompts) | `output`: `csv_writer.py` and `ledger.py` |
 
 Wave 1 totals, confirmed: 134 (A alone), 122 (B alone), 147 (both merged).
-Wave 2 totals, pre-flighted: 183 (A alone), 159 (B alone), 195 (both merged).
+Wave 2 totals, confirmed: 183 (A alone), 159 (B alone), 195 (both merged).
 
 ## Locked decisions
 
@@ -88,6 +88,8 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 
 ## Session log (newest first)
 
+- 2026-12-07: Wave 2 merged at the client's request: `feature/s01_fetching_helpers` as `edc9636`, then `feature/s01_processing_records` as `7f33334` (both merge commits, because `main` had moved). Check script on merged `main`: 4 of 4 PASS, 195 tests. Worktrees unregistered; their folders could not be deleted (in use). M-005 logged.
+- 2026-12-07: Wave 2 reports reviewed against the real branches: both start on `ece92cb`; against that base A changed exactly its 8 files (`http_client.py` one line) and B its 3; test files hash to the prompt values; messages exact and start with `feat(` (the M-004 rule worked); no co-author line; no email in tracked files. Code read against every Step 3 rule. Manager re-ran the check script in a scratch clone: 183 (A), 159 (B), 195 (both merged onto `33702f3`, no conflicts). Pre-commit not re-run by the manager. VERIFY 3 failed for both because `main` moved during the wave (M-005). Answers accepted by the client: no rebase needed (merge handles it); B's wording for a `None` source header is fine; A's `run.` names: no change, the pipeline fixes the timestamp format; B's note on column kinds: agreed, config allows only two kinds.
 - 2026-12-07: Client accepted O-17 to O-19 as recommended. Both wave 2 prompts marked Ready.
 - 2026-12-07: Wave 1 worktrees removed (clean, merged; branches kept). Sprint 1 wave 2 prompts written: `s01_fetching_helpers` (A, 36 tests in 3 files) and `s01_processing_records` (B, 12 tests). Pre-flight on throw-away clones of `main` (`ae52858`) with trial implementations: 147 baseline, 183 / 159 alone, 195 together, 4 of 4 PASS. Found on the way: `RobotFileParser.parse()` works on given text; page 59 has no Next or Last link; ruff RUF001 rejects the Malayalam sign `ം` in a mixed string (avoided in the test); ruff S101 forbids `assert` in `src/` (prompt says so). O-17 to O-19 opened.
 - 2026-12-07: Wave 1 merged at the client's request: `main` fast-forwarded to `d916538`, then `feature/s01_parsing_table` merged as `1edd952`. Check script on merged `main`: 4 of 4 PASS, 147 tests. M-004 logged.
