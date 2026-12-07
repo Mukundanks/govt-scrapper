@@ -12,8 +12,10 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - Sprint 1 wave 1 is merged on `main` and was reviewed by the manager: `s01_fetching_http_client` (Engineer A, `d916538`, fast-forward) and `s01_parsing_table` (Engineer B, `16cf673`, merge commit `1edd952`). Check script on merged `main`: 4 of 4 PASS, 147 tests.
 - Working: the `config` module (loading and 24 checks), `fetching.http_client` (`PoliteHttpClient`), `parsing` (`parse_table`), tooling, architecture tests, network block in tests.
 - Stubs: `fetching` (`robots.py`, `page_discovery.py`, `page_cache.py`), `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- The two wave 1 worktree folders under `D:\Study\open_source\scrapper_worktrees\` still exist; they can be removed once the client agrees.
-- Next: the Sprint 1 wave 2 prompts, written when the client asks. Carry-overs for wave 2: the commit rule from M-004 (`git commit -F` from Git Bash, and a VERIFY check that the message starts with `feat(`), and the stale `random_source` docstring in `http_client.py` ("Tests pass a seeded one") goes into Engineer A's wave 2 prompt.
+- The two wave 1 worktrees were removed at the client's request (branches kept).
+- Sprint 1 wave 2 prompts are written: `s01_fetching_helpers` (Engineer A, also fixes the stale `random_source` docstring) and `s01_processing_records` (Engineer B). Both use the M-004 commit rule. They run after the client decides O-17 to O-19. Not run yet.
+- Next: the client decides O-17 to O-19, then runs both wave 2 prompts in parallel; the manager reviews and merges them.
+- Note for Sprint 2 (`pipeline`): decide what a run does when robots.txt itself cannot be downloaded (for example HTTP 404, which by the usual rule means "no rules"). Not decided yet; raise it with the client when the pipeline prompt is written.
 
 ## Sprint 1 plan (waves of two parallel prompts)
 
@@ -22,11 +24,12 @@ Each wave starts from `main` after the previous wave is merged, so step 1 baseli
 | Wave | Engineer A | Engineer B |
 | --- | --- | --- |
 | 1 | `s01_fetching_http_client`: `PoliteHttpClient.get_text` | `s01_parsing_table`: `parse_table` |
-| 2 | `fetching`: `robots.py`, `page_discovery.py`, `page_cache.py` | `processing`: `build_records`, `sort_and_renumber` |
+| 2 | `s01_fetching_helpers`: `robots.py`, `page_discovery.py`, `page_cache.py` | `s01_processing_records`: `build_records`, `sort_and_renumber` |
 | 3 | (free, or fix prompts) | `validation`: `run_checks` |
 | 4 | (free, or fix prompts) | `output`: `csv_writer.py` and `ledger.py` |
 
 Wave 1 totals, confirmed: 134 (A alone), 122 (B alone), 147 (both merged).
+Wave 2 totals, pre-flighted: 183 (A alone), 159 (B alone), 195 (both merged).
 
 ## Locked decisions
 
@@ -49,7 +52,13 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 ## Open items (waiting on the client)
 
-None.
+Design points in the Sprint 1 wave 2 prompts that the spec does not settle. The manager's recommendation is in brackets, and the prompts are written to it.
+
+| ID | Question |
+| --- | --- |
+| O-17 | A Next or Last link that leads to another site, or from `https` to `http`, stops the run instead of being followed. (Yes: robots.txt and politeness are checked for this site only, and the data must come from this site.) |
+| O-18 | Saved pages: a run folder or page file that already exists is never overwritten (the run stops), and pages are saved as UTF-8 text with line endings unchanged. (Yes: two runs never mix, and the saved copy is exactly what was read.) |
+| O-19 | Processing: if any page lacks a column the output needs, the run stops. Sorting is plain text order of `Localbody Code`, and records with equal codes keep their page order (duplicates are then caught by validation check 7). (Yes.) |
 
 ## Closed items
 
@@ -82,6 +91,7 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 
 ## Session log (newest first)
 
+- 2026-12-07: Wave 1 worktrees removed (clean, merged; branches kept). Sprint 1 wave 2 prompts written: `s01_fetching_helpers` (A, 36 tests in 3 files) and `s01_processing_records` (B, 12 tests). Pre-flight on throw-away clones of `main` (`ae52858`) with trial implementations: 147 baseline, 183 / 159 alone, 195 together, 4 of 4 PASS. Found on the way: `RobotFileParser.parse()` works on given text; page 59 has no Next or Last link; ruff RUF001 rejects the Malayalam sign `ം` in a mixed string (avoided in the test); ruff S101 forbids `assert` in `src/` (prompt says so). O-17 to O-19 opened.
 - 2026-12-07: Wave 1 merged at the client's request: `main` fast-forwarded to `d916538`, then `feature/s01_parsing_table` merged as `1edd952`. Check script on merged `main`: 4 of 4 PASS, 147 tests. M-004 logged.
 - 2026-12-07: Wave 1 reports reviewed against the real branches: both start on `1bdfff6`, change only their 3 allowed files, test files hash to the prompt values, commit messages exact with no BOM and no co-author line, no email in tracked files. Code read against every Step 3 rule. Manager re-ran the check script in a scratch clone: 122 (parsing), 134 (fetching), 147 (both merged, no conflicts). Pre-commit not re-run by the manager. Engineer A's questions answered: no exception chaining needed on the final "gave up" error; an empty charset falls back to UTF-8, as O-15 says. Engineer A amended the first commit to remove a BOM from the message (M-004).
 - 2026-12-07: Client accepted O-13 to O-16 as recommended. Both wave 1 prompts marked Ready.

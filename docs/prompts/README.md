@@ -12,3 +12,5 @@ Status values: Ready, Running, Done, Reviewed, Merged.
 | `s00_config_checks_3` | Sprint 0 follow-up: config rules 23 and 24 (O-09, O-10) | Engineer A | `feature/s00_config_checks_3` | `cdf3c1c` | Merged (reviewed 2026-12-07) |
 | `s01_fetching_http_client` | Sprint 1 wave 1: `PoliteHttpClient.get_text` (waits, retries, TLS, decoding) | Engineer A | `feature/s01_fetching_http_client` (worktree) | `d916538` | Merged (reviewed 2026-12-07) |
 | `s01_parsing_table` | Sprint 1 wave 1: `parse_table` (headers and rows of the data table) | Engineer B | `feature/s01_parsing_table` (worktree) | `16cf673` (merge `1edd952`) | Merged (reviewed 2026-12-07) |
+| `s01_fetching_helpers` | Sprint 1 wave 2: `robots.py`, `page_discovery.py`, `page_cache.py` (and one docstring fix) | Engineer A | `feature/s01_fetching_helpers` (worktree) | - | Ready (after O-17, O-18) |
+| `s01_processing_records` | Sprint 1 wave 2: `build_records`, `sort_and_renumber` | Engineer B | `feature/s01_processing_records` (worktree) | - | Ready (after O-19) |
