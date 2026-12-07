@@ -88,7 +88,13 @@ line (the old `M` code) and one `added` line (the new `C` code).
 
 ## Licence
 
-Licence: not chosen yet.
+MIT. See [LICENSE](LICENSE).
+
+The two saved sample pages (`docs/source_samples/` and `tests/fixtures/lsgkerala_websites/`) are copies of public pages of lsgkerala.gov.in, kept for testing. They are not covered by the MIT licence.
+
+## Authors
+
+Mukundanks, with Claude (Anthropic) as co-author.
 
 ## Specification
 
