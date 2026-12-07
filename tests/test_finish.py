@@ -219,3 +219,34 @@ def test_ledger_that_cannot_be_appended_is_reported(tmp_path: Path) -> None:
     )
     assert result.csv_path == csv_path
     assert ledger_path.read_bytes() == b"other,header\r\n"
+
+
+def test_previous_csv_that_is_not_valid_text_writes_nothing(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    csv_path = output / "localbody_codes_and_names.csv"
+    csv_path.write_bytes(b"\xff\xfe not text\r\n")
+    result, _ = _run(tmp_path, _pages(tmp_path, ROWS))
+    assert not result.succeeded
+    assert result.message.startswith(
+        f"Saving failed, nothing was written: {csv_path} is not valid utf-8-sig text:"
+    )
+    assert result.csv_path is None
+    assert csv_path.read_bytes() == b"\xff\xfe not text\r\n"
+    assert not (output / "localbody_codes_and_names_ledger.csv").exists()
+
+
+def test_ledger_that_is_not_valid_text_is_reported(tmp_path: Path) -> None:
+    output = tmp_path / "output"
+    output.mkdir()
+    ledger_path = output / "localbody_codes_and_names_ledger.csv"
+    ledger_path.write_bytes(b"\xff\xfe not text\r\n")
+    result, _ = _run(tmp_path, _pages(tmp_path, ROWS))
+    csv_path = output / "localbody_codes_and_names.csv"
+    assert not result.succeeded
+    assert result.message.startswith(
+        f"The CSV was written to {csv_path}, but the ledger was not updated: "
+        f"{ledger_path} is not valid utf-8-sig text:"
+    )
+    assert result.csv_path == csv_path
+    assert ledger_path.read_bytes() == b"\xff\xfe not text\r\n"

@@ -219,6 +219,13 @@ def check_and_write(
         write_csv_atomically(csv_path, column_names, records, config.output.encoding)
     except (CsvFormatError, LedgerError, OSError) as error:
         return _failed(f"Saving failed, nothing was written: {error}", report)
+    except UnicodeDecodeError as error:
+        # The previous CSV is not text in the settings' encoding.
+        return _failed(
+            f"Saving failed, nothing was written: {csv_path} is not valid "
+            f"{config.output.encoding} text: {error}",
+            report,
+        )
 
     try:
         append_ledger(ledger_path, entries, config.output.ledger_key_header, config.output.encoding)
@@ -227,6 +234,16 @@ def check_and_write(
         return RunResult(
             False,
             f"The CSV was written to {csv_path}, but the ledger was not updated: {error}",
+            csv_path,
+            (),
+            report,
+        )
+    except UnicodeDecodeError as error:
+        # The ledger already there is not text in the settings' encoding.
+        return RunResult(
+            False,
+            f"The CSV was written to {csv_path}, but the ledger was not updated: "
+            f"{ledger_path} is not valid {config.output.encoding} text: {error}",
             csv_path,
             (),
             report,
