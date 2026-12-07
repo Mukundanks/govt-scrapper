@@ -8,10 +8,10 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - Sprint 0 (`s00_skeleton`, Engineer A) is merged on `main` as `236ad6c` and was reviewed by the manager. The manager re-ran `uv run python scripts/check.py` (4 of 4 PASS, 52 tests), checked the sample page hashes, the clean tree, and that the client's email is in no tracked file.
 - `s00_config_checks` (Engineer A, rules 17 to 19) is merged on `main` as `14309fd` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 75 tests.
 - `s00_config_checks_2` (Engineer A, rules 20 to 22) is merged on `main` as `a0448bb` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 90 tests.
-- Working: the `config` module (loading and 22 checks), tooling, architecture tests, network block in tests.
+- `s00_config_checks_3` (Engineer A, rules 23 and 24, for O-09 and O-10) is merged on `main` as `cdf3c1c` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 109 tests. Sprint 0 is closed.
+- Working: the `config` module (loading and 24 checks), tooling, architecture tests, network block in tests.
 - Stubs: `fetching`, `parsing`, `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- `s00_config_checks_3` (Engineer A, rules 23 and 24, for O-09 and O-10) is written and Ready. Not run yet.
-- Next: the client runs `s00_config_checks_3`; the manager reviews the report. Then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
+- Next: the client decides O-12, then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
 
 ## Locked decisions
 
@@ -34,7 +34,11 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 ## Open items (waiting on the client)
 
-None.
+Raised by Engineer A under "Noticed but not touched" in `s00_config_checks_3`. The manager's recommendation is in brackets.
+
+| ID | Question |
+| --- | --- |
+| O-12 | A folder name in `output.directory` that ends with a dot or a space (`data./x`, `data /x`) is accepted. Windows drops the trailing dot or space, so on Windows the files go to `data/x` and on Linux to `data./x`. No wrong data; the real settings file uses `output`. Add a check? (No change for now; add it as a one-line rule if the config checks are touched again.) |
 
 ## Closed items
 
@@ -56,11 +60,15 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 
 ## Fix queue
 
-1. Config prompt for O-09 and O-10 (Engineer A, before Sprint 1): `s00_config_checks_3`, written 2026-12-07, Ready.
+None.
 
-Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s00_config_checks_2` for O-05 to O-07, merged 2026-12-07 as `a0448bb`.
+Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s00_config_checks_2` for O-05 to O-07, merged 2026-12-07 as `a0448bb`. `s00_config_checks_3` for O-09 and O-10, merged 2026-12-07 as `cdf3c1c`.
 
 ## Session log (newest first)
+
+- 2026-12-07: `feature/s00_config_checks_3` fast-forwarded into `main` (`cdf3c1c`); check script 4 of 4 PASS, 109 tests. Review notes committed. Sprint 0 closed.
+- 2026-12-07: `s00_config_checks_3` report reviewed against the real files: the three changed files are byte-identical to the manager's pre-flight copy; manager re-ran the check script on the branch (109 tests) and the 19-test filter; LF line endings; exact commit message; no email in tracked files. Pre-commit not re-run by the manager. O-12 opened.
+- 2026-12-07: Manager's prompt commit `73c1c9d` fast-forwarded into `main` at the client's request (the uncommitted copy of `RESUME_HERE.md` in the main folder was checked to be contained in the commit, then discarded).
 
 - 2026-12-07: `s00_config_checks_3` prompt written (rules 23 and 24). Pre-flight on a throw-away copy of `main` (`67e0b9e`) in the manager's temporary folder: baseline 90 tests; with the prompt's exact code, 4 of 4 PASS and 109 tests; the `-k` filter selects exactly the 19 new tests; the README replacement text appears exactly twice.
 - 2026-12-07: Client accepted O-09 to O-11 as recommended (checks for O-09 and O-10; no change for O-11).
