@@ -11,7 +11,7 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - `s00_config_checks_3` (Engineer A, rules 23 and 24, for O-09 and O-10) is merged on `main` as `cdf3c1c` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 109 tests. Sprint 0 is closed.
 - Working: the `config` module (loading and 24 checks), tooling, architecture tests, network block in tests.
 - Stubs: `fetching`, `parsing`, `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- Next: the client decides O-12, then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
+- Next: the Sprint 1 prompts, written when the client asks (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
 
 ## Locked decisions
 
@@ -34,15 +34,11 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 ## Open items (waiting on the client)
 
-Raised by Engineer A under "Noticed but not touched" in `s00_config_checks_3`. The manager's recommendation is in brackets.
-
-| ID | Question |
-| --- | --- |
-| O-12 | A folder name in `output.directory` that ends with a dot or a space (`data./x`, `data /x`) is accepted. Windows drops the trailing dot or space, so on Windows the files go to `data/x` and on Linux to `data./x`. No wrong data; the real settings file uses `output`. Add a check? (No change for now; add it as a one-line rule if the config checks are touched again.) |
+None.
 
 ## Closed items
 
-All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, and O-09 to O-11 in `s00_config_checks_2` (O-09 to O-11 decided 2026-12-07).
+All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, O-09 to O-11 in `s00_config_checks_2` (decided 2026-12-07), and O-12 in `s00_config_checks_3` (decided 2026-12-07).
 
 | ID | Question | Decision |
 | --- | --- | --- |
@@ -57,6 +53,7 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-09 | `output.directory` may contain a Windows device name such as `con` or `data/nul` | Add a check, in the same small prompt as O-10. |
 | O-10 | A file name ending with a dot (`x.csv.`) is accepted, and Windows strips the dot | Require file names to end with a letter or digit. |
 | O-11 | Rule 22 compares file names, not full paths | No change; both files share one output folder. |
+| O-12 | A folder name in `output.directory` ending with a dot or a space (`data./x`) is accepted; Windows drops it, so the folder name differs between Windows and Linux | No change for now. Add it as a one-line rule if the config checks are touched again. |
 
 ## Fix queue
 
@@ -66,6 +63,7 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 
 ## Session log (newest first)
 
+- 2026-12-07: Client accepted O-12 as recommended (no change for now).
 - 2026-12-07: `feature/s00_config_checks_3` fast-forwarded into `main` (`cdf3c1c`); check script 4 of 4 PASS, 109 tests. Review notes committed. Sprint 0 closed.
 - 2026-12-07: `s00_config_checks_3` report reviewed against the real files: the three changed files are byte-identical to the manager's pre-flight copy; manager re-ran the check script on the branch (109 tests) and the 19-test filter; LF line endings; exact commit message; no email in tracked files. Pre-commit not re-run by the manager. O-12 opened.
 - 2026-12-07: Manager's prompt commit `73c1c9d` fast-forwarded into `main` at the client's request (the uncommitted copy of `RESUME_HERE.md` in the main folder was checked to be contained in the commit, then discarded).
