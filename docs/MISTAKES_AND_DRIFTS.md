@@ -51,6 +51,15 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Safeguard: From wave 3 on, VERIFY uses `git diff --stat main...HEAD` (only the branch's own changes). The manager does not commit to `main` while a wave is running unless the client agrees.
 - Status: Mitigated
 
+### M-006: Prompt's error list missed text-decoding errors (manager prompt gap)
+
+- Date: 2026-12-07
+- Prompt: `s02_pipeline_finish_runner`, Step 3e
+- What happened: Step 3e told Engineer B which errors to turn into a failed result when saving: `CsvFormatError`, `LedgerError`, `OSError`. Reading the previous CSV and the existing ledger can also raise `UnicodeDecodeError` when the file is not valid text in the settings' encoding. That error escapes the runner, and the user sees a traceback. Engineer A found it in the pair review; both engineers left it unchanged and reported it. The manager's pre-flight had no test with an unreadable file.
+- Effect: None on data (nothing wrong is written). Logged as bug B-001; fixed by `bug_B-001_pipeline` before the pipeline is merged.
+- Safeguard: When a prompt lists the errors to catch around a file read, include decoding errors, and the pre-flight adds a test with bytes that are not valid text for every file the code reads.
+- Status: Mitigated
+
 ## Part B: Drifts
 
 ### D-001: No `authors` field in `pyproject.toml`
