@@ -40,7 +40,7 @@ class PoliteHttpClient:
             settings: The ``[fetch]`` settings of the site.
             session: HTTP session to use. A new one is made when None.
             sleep: Function that waits a number of seconds. Tests pass a fake.
-            random_source: Source of the random jitter. Tests pass a seeded one.
+            random_source: Source of the random jitter. Tests pass a fake one.
             clock: Function that returns the current time in seconds. Tests pass a fake.
         """
         self._settings = settings
