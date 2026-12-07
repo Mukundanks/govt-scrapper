@@ -63,3 +63,14 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Decision: Leave it out until the publishing decision.
 - Decided by: Client, 2026-12-06
 - Status: Accepted
+
+### D-002: `output` built by Engineer A, in parallel with `validation`
+
+- Date: 2026-12-07
+- Original: Spec section 10 names Engineer B as the owner of `output`. The Sprint 1 plan in `RESUME_HERE.md` had Engineer B build `validation` in wave 3 and `output` in wave 4, with Engineer A free in both waves.
+- Now: Wave 3 runs both at once: `s01_validation_checks` (Engineer B) and `s01_output_files` (Engineer A). Engineer A owns `output` from now on, and its package README says so.
+- Why: The two modules do not depend on each other (the pipeline joins them in Sprint 2), and Engineer A had no work in waves 3 and 4.
+- What is better: Sprint 1 ends one wave earlier, and no engineer sits idle.
+- Trade-off: `output` bugs now go to Engineer A, not to the owner named in the spec. Engineer A starts `output` without having built `processing`, whose `Record` type it uses; the prompt points to that file.
+- Decided by: Client, 2026-12-07
+- Status: Accepted

@@ -13,10 +13,11 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - Sprint 1 wave 2 is merged on `main` and was reviewed by the manager: `s01_fetching_helpers` (Engineer A, `76896c1`, merge `edc9636`) and `s01_processing_records` (Engineer B, `2d7b93e`, merge `7f33334`). Check script on merged `main`: 4 of 4 PASS, 195 tests.
 - Working: the `config` module (loading and 24 checks), all of `fetching` (`PoliteHttpClient`, robots.txt, page discovery, saved pages), `parsing` (`parse_table`), `processing` (`build_records`, `sort_and_renumber`), tooling, architecture tests, network block in tests.
 - Stubs: `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- All engineer worktrees are removed; `D:\Study\open_source\scrapper_worktrees\` is empty. (The wave 2 folders first failed to delete because the engineer sessions still had them open; the manager deleted them later the same day.) Feature branches are kept.
-- No open items, empty fix queue, no prompt running.
-- Next: the Sprint 1 wave 3 prompt (Engineer B: `validation`), written when the client asks. Engineer A is free in wave 3. Option offered to the client, not decided: write `validation` and `output` as one parallel wave, with Engineer A taking `output`. It saves a wave, but moves `output` from Engineer B (its owner in spec section 10) to Engineer A, so it would be logged as a drift. Ask the client before writing wave 3.
-- Notes for Sprint 2 (`pipeline`): (1) decide what a run does when robots.txt itself cannot be downloaded (for example HTTP 404, which by the usual rule means "no rules"); raise it with the client when the pipeline prompt is written. (2) The pipeline makes the run timestamp for `PageCache` in a fixed folder-safe format such as `2026-12-07T14-30-00` (answer to Engineer A's wave 2 question about names like `run.`).
+- All engineer worktrees are removed, and the folder `D:\Study\open_source\scrapper_worktrees\` no longer exists (the first `worktree add` of wave 3 creates it again). Feature branches are kept.
+- Wave 3 chosen by the client on 2026-12-07: `validation` and `output` in one parallel wave, `output` moved to Engineer A (drift D-002). Both prompts are written and pre-flighted, status Ready since the client accepted O-20 to O-22 on 2026-12-07: `s01_validation_checks` (Engineer B) and `s01_output_files` (Engineer A).
+- The manager's files for wave 3 (two prompts, D-002, ledger rows, this file) are saved in the manager session's worktree (`D:\Study\open_source\scrapper\.claude\worktrees\admiring-swirles-fc5216`, branch `claude/interesting-kirch-e8e322`, based on `25a4ed6`), not yet committed or on `main`. They must be on `main` before the client creates the engineer worktrees.
+- Next: the manager's commit reaches `main` (with the client's OK); then the client creates both worktrees and runs both engineers, and brings the two reports back for review.
+- Notes for Sprint 2 (`pipeline`): (1) decide what a run does when robots.txt itself cannot be downloaded (for example HTTP 404, which by the usual rule means "no rules"); raise it with the client when the pipeline prompt is written. (2) The pipeline makes the run timestamp for `PageCache` in a fixed folder-safe format such as `2026-12-07T14-30-00` (answer to Engineer A's wave 2 question about names like `run.`). The ledger timestamp is the ISO form with colons and offset (`2026-12-07T14:30:00+05:30`, spec 4.2). (3) `run_checks` names failed pages by number, counted from 1; the pipeline turns that into the page URL and the saved HTML path (spec check 2). (4) The output writers never create folders; the pipeline makes sure `output/` exists. (5) `read_csv` raises `FileNotFoundError` for a missing file; the pipeline checks first whether a previous CSV exists and passes `None` to `compute_changes` if not.
 
 ## Sprint 1 plan (waves of two parallel prompts)
 
@@ -26,11 +27,13 @@ Each wave starts from `main` after the previous wave is merged, so step 1 baseli
 | --- | --- | --- |
 | 1 | `s01_fetching_http_client`: `PoliteHttpClient.get_text` | `s01_parsing_table`: `parse_table` |
 | 2 | `s01_fetching_helpers`: `robots.py`, `page_discovery.py`, `page_cache.py` | `s01_processing_records`: `build_records`, `sort_and_renumber` |
-| 3 | (free, or fix prompts; or `output` if the client chooses the option above) | `validation`: `run_checks` |
-| 4 | (free, or fix prompts) | `output`: `csv_writer.py` and `ledger.py` |
+| 3 | `s01_output_files`: `csv_writer.py` and `ledger.py` (D-002) | `s01_validation_checks`: `run_checks` |
+
+Wave 4 is no longer needed: Sprint 1 ends with wave 3.
 
 Wave 1 totals, confirmed: 134 (A alone), 122 (B alone), 147 (both merged).
 Wave 2 totals, confirmed: 183 (A alone), 159 (B alone), 195 (both merged).
+Wave 3 totals, from the manager's pre-flight: 222 (A alone, 27 new tests), 210 (B alone, 15 new tests), 237 (both merged).
 
 ## Locked decisions
 
@@ -49,7 +52,7 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 - The client creates each engineer's worktree with the one command in the prompt's "Before you run this" section: `git -C D:\Study\open_source\scrapper worktree add -b feature/<prompt id> D:\Study\open_source\scrapper_worktrees\<prompt id> main`. The engineer runs `uv sync` first (each worktree has its own `.venv`).
 - Step 1 checks: branch name, clean tree, `git rev-parse HEAD` equals `git rev-parse main`, the prompt file is tracked, and the check script count.
 - Pre-flight: the manager writes the full test file(s), runs them with a trial implementation on a throw-away clone in the manager's temporary folder (alone and together with the parallel prompt), then embeds the exact test files in the prompt with their `git hash-object` values. VERIFY checks the hash. Test counts: this branch alone, and both merged.
-- Known traps: ruff S311 (seeded `random.Random` in tests), RUF036 (`None` last in unions), RUF001 (Malayalam `ം` in a mixed string), S101 (no `assert` in `src/`); a fake requests adapter skips the charset guess.
+- Known traps: ruff S311 (seeded `random.Random` in tests), RUF036 (`None` last in unions), RUF001 (Malayalam `ം` in a mixed string), S101 (no `assert` in `src/`); a fake requests adapter skips the charset guess; SIM115 (`NamedTemporaryFile` without `with`; use `mkstemp`); on Windows `Path.write_text` turns `\r\n` into `\r\r\n`, so tests that need exact line endings write bytes.
 - Commit from Git Bash with `git commit -F - <<'EOF'` (M-004); VERIFY checks the message starts with `feat(`. No amend: if a commit goes wrong, stop and report.
 - VERIFY uses `git diff --stat main...HEAD` (M-005). The manager does not commit to `main` while a wave is running unless the client agrees.
 - Review: check base commit, files changed against the base, test hashes, message bytes, no email (`git grep`), read the code against every rule, re-run the check script per branch and on both merged in a scratch clone. Merge: first branch fast-forward if possible, else `--no-ff` merge commits; re-run the check script on `main`; then remove the worktrees (close the engineer sessions first, or Windows keeps the folders).
@@ -67,7 +70,7 @@ None.
 
 ## Closed items
 
-All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, O-09 to O-11 in `s00_config_checks_2` (decided 2026-12-07), O-12 in `s00_config_checks_3` (decided 2026-12-07), O-13 to O-16 in the Sprint 1 wave 1 prompts, and O-17 to O-19 in the wave 2 prompts (all decided 2026-12-07).
+All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`, O-09 to O-11 in `s00_config_checks_2` (decided 2026-12-07), O-12 in `s00_config_checks_3` (decided 2026-12-07), O-13 to O-16 in the Sprint 1 wave 1 prompts, and O-17 to O-19 in the wave 2 prompts, and O-20 to O-22 in the wave 3 prompts (all decided 2026-12-07).
 
 | ID | Question | Decision |
 | --- | --- | --- |
@@ -90,6 +93,9 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-17 | A Next or Last link that leads to another site, or from `https` to `http`, stops the run instead of being followed. | Accepted as recommended: robots.txt and politeness are checked for this site only, and the data must come from this site. |
 | O-18 | Saved pages: a run folder or page file that already exists is never overwritten (the run stops), and pages are saved as UTF-8 text with line endings unchanged. | Accepted as recommended: two runs never mix, and the saved copy is exactly what was read. |
 | O-19 | Processing: if any page lacks a column the output needs, the run stops. Sorting is plain text order of `Localbody Code`, and records with equal codes keep their page order (duplicates are then caught by validation check 7). | Accepted as recommended. |
+| O-20 | Validation report shape: every check runs even after one fails; the letter count gives one result per letter (`Count B` ... `Count M`) and the unique check one result per column, so the UI can colour each one; failed pages are named by number (the pipeline adds the URL); serial numbers must be 1 to T, where T is the number of rows collected (the total of 1200 is a separate check); lists in the detail line stop after 10 items ("and 2 more"). | Accepted as recommended. It gives the UI exactly what spec section 7 asks for, and each wrong count is visible on its own. |
+| O-21 | Safe writing: the CSV uses the `csv` module's standard form (CRLF line endings, quotes only where needed; `.gitattributes` already keeps `output/*.csv` as written). Each ledger append rewrites the whole ledger through a temporary file and one move, instead of adding lines in place. A ledger whose header differs, or that does not end with a line break, is refused and left unchanged. | Accepted as recommended. A crash can then never leave half a line, which fits "do not write wrong data". The ledger is small, so rewriting it costs nothing. |
+| O-22 | Ledger line contents: `added` and `removed` lines carry only the code (field, old and new value empty); `initial_load` and `no_changes` carry the row count in `new_value` and an empty code. A key that appears twice, or a previous CSV that lacks a tracked column, stops the run. Changes are listed in code order. | Accepted as recommended. It follows spec section 4.2 literally; the names of removed bodies stay in the CSV's git history. |
 
 ## Fix queue
 
@@ -99,6 +105,8 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 
 ## Session log (newest first)
 
+- 2026-12-07: Client accepted O-20 to O-22 as recommended. Both wave 3 prompts marked Ready.
+- 2026-12-07: Client chose a parallel wave 3 with `output` moved to Engineer A; logged as D-002 (Accepted). Wave 3 prompts written: `s01_validation_checks` (B, 15 tests) and `s01_output_files` (A, 27 tests in 2 files). Pre-flight on a throw-away clone of `main` (`25a4ed6`) with trial implementations: 195 baseline, 210 (B alone), 222 (A alone), 237 together, 4 of 4 PASS each. The code blocks copied out of the saved prompts hash to the stated values. Pre-commit not run by the manager. Found on the way: ruff SIM115 on `NamedTemporaryFile` without `with`; `Path.write_text` adds `\r` before `\r\n` on Windows (two of the manager's own draft tests failed on this and were fixed before the prompts were saved). O-20 to O-22 opened. Files saved in the manager's worktree, not committed.
 - 2026-12-07: Leftover wave 2 worktree folders deleted by the manager after the engineer sessions were closed (removal approved earlier by the client). Resume file brought fully up to date at the client's request, with a "How a Sprint 1 prompt is written and run" section for the next chat.
 - 2026-12-07: Wave 2 merged at the client's request: `feature/s01_fetching_helpers` as `edc9636`, then `feature/s01_processing_records` as `7f33334` (both merge commits, because `main` had moved). Check script on merged `main`: 4 of 4 PASS, 195 tests. Worktrees unregistered; their folders could not be deleted (in use). M-005 logged.
 - 2026-12-07: Wave 2 reports reviewed against the real branches: both start on `ece92cb`; against that base A changed exactly its 8 files (`http_client.py` one line) and B its 3; test files hash to the prompt values; messages exact and start with `feat(` (the M-004 rule worked); no co-author line; no email in tracked files. Code read against every Step 3 rule. Manager re-ran the check script in a scratch clone: 183 (A), 159 (B), 195 (both merged onto `33702f3`, no conflicts). Pre-commit not re-run by the manager. VERIFY 3 failed for both because `main` moved during the wave (M-005). Answers accepted by the client: no rebase needed (merge handles it); B's wording for a `None` source header is fine; A's `run.` names: no change, the pipeline fixes the timestamp format; B's note on column kinds: agreed, config allows only two kinds.

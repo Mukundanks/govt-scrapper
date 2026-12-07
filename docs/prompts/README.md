@@ -14,3 +14,5 @@ Status values: Ready, Running, Done, Reviewed, Merged.
 | `s01_parsing_table` | Sprint 1 wave 1: `parse_table` (headers and rows of the data table) | Engineer B | `feature/s01_parsing_table` (worktree) | `16cf673` (merge `1edd952`) | Merged (reviewed 2026-12-07) |
 | `s01_fetching_helpers` | Sprint 1 wave 2: `robots.py`, `page_discovery.py`, `page_cache.py` (and one docstring fix) | Engineer A | `feature/s01_fetching_helpers` (worktree) | `76896c1` (merge `edc9636`) | Merged (reviewed 2026-12-07) |
 | `s01_processing_records` | Sprint 1 wave 2: `build_records`, `sort_and_renumber` | Engineer B | `feature/s01_processing_records` (worktree) | `2d7b93e` (merge `7f33334`) | Merged (reviewed 2026-12-07) |
+| `s01_validation_checks` | Sprint 1 wave 3: `run_checks` (the checks of spec section 5) | Engineer B | `feature/s01_validation_checks` (worktree) | | Ready |
+| `s01_output_files` | Sprint 1 wave 3: `csv_writer.py` and `ledger.py` (D-002: built by Engineer A) | Engineer A | `feature/s01_output_files` (worktree) | | Ready |
