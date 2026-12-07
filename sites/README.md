@@ -61,9 +61,9 @@ Exactly one column must be `row_number`.
 
 | Key | Meaning |
 | --- | --- |
-| `directory` | Output folder, relative to the project folder. Must be relative (no drive letter, no leading `/` or `\`), and must not contain `..`. |
-| `csv_file_name` | File name of the main CSV. A plain file name: letters, digits, `_`, `.` and `-`, starting with a letter or digit. Not a Windows device name such as `con` or `nul`, with or without an extension. |
-| `ledger_file_name` | File name of the update ledger. A plain file name: letters, digits, `_`, `.` and `-`, starting with a letter or digit. Not a Windows device name such as `con` or `nul`, with or without an extension. Must differ from `csv_file_name`, ignoring upper and lower case. |
+| `directory` | Output folder, relative to the project folder. Must be relative (no drive letter, no leading `/` or `\`), and must not contain `..`. No folder in the path may be a Windows device name such as `con` or `nul`. |
+| `csv_file_name` | File name of the main CSV. A plain file name: letters, digits, `_`, `.` and `-`, starting and ending with a letter or digit. Not a Windows device name such as `con` or `nul`, with or without an extension. |
+| `ledger_file_name` | File name of the update ledger. A plain file name: letters, digits, `_`, `.` and `-`, starting and ending with a letter or digit. Not a Windows device name such as `con` or `nul`, with or without an extension. Must differ from `csv_file_name`, ignoring upper and lower case. |
 | `encoding` | Text encoding. `utf-8-sig` is UTF-8 with a BOM, which Excel reads correctly. |
 | `sort_by` | Output column to sort by. |
 | `ledger_key_column` | Output column used to match rows between runs. |

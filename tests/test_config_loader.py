@@ -389,6 +389,58 @@ def test_rule_22_file_names_must_differ(tmp_path: Path, value: str) -> None:
     _expect_error(path, "output.ledger_file_name")
 
 
+_RULE_23_REFUSED = ["con", "CON", "data/nul", "com1.d/output", "data/lpt9", "prn /data"]
+
+
+@pytest.mark.parametrize("directory", _RULE_23_REFUSED, ids=_RULE_23_REFUSED)
+def test_rule_23_reserved_device_names_in_directory_are_refused(
+    tmp_path: Path, directory: str
+) -> None:
+    path = _write_modified(tmp_path, 'directory = "output"', f'directory = "{directory}"')
+    error = _expect_error(path, "output.directory")
+    assert "reserved" in str(error)
+
+
+_RULE_23_ACCEPTED = ["console", "data/com10", "nullable/output", "contacts/data", "."]
+
+
+@pytest.mark.parametrize("directory", _RULE_23_ACCEPTED, ids=_RULE_23_ACCEPTED)
+def test_rule_23_similar_directory_names_are_accepted(tmp_path: Path, directory: str) -> None:
+    path = _write_modified(tmp_path, 'directory = "output"', f'directory = "{directory}"')
+    assert load_site_config(path).output.directory == directory
+
+
+_RULE_24_REFUSED = [
+    ("csv_file_name", _CSV_LINE, "x.csv."),
+    ("csv_file_name", _CSV_LINE, "x.csv-"),
+    ("csv_file_name", _CSV_LINE, "x.csv_"),
+    ("csv_file_name", _CSV_LINE, "data."),
+    ("ledger_file_name", _LEDGER_LINE, "ledger.csv."),
+]
+
+
+@pytest.mark.parametrize(
+    ("key", "old_line", "new_value"),
+    _RULE_24_REFUSED,
+    ids=[new_value for _, _, new_value in _RULE_24_REFUSED],
+)
+def test_rule_24_file_names_must_end_with_letter_or_digit(
+    tmp_path: Path, key: str, old_line: str, new_value: str
+) -> None:
+    path = _write_modified(tmp_path, old_line, f'{key} = "{new_value}"')
+    error = _expect_error(path, f"output.{key}")
+    assert "end with" in str(error)
+
+
+_RULE_24_ACCEPTED = ["x.csv", "data2", "a"]
+
+
+@pytest.mark.parametrize("value", _RULE_24_ACCEPTED, ids=_RULE_24_ACCEPTED)
+def test_rule_24_names_ending_with_letter_or_digit_are_accepted(tmp_path: Path, value: str) -> None:
+    path = _write_modified(tmp_path, _CSV_LINE, f'csv_file_name = "{value}"')
+    assert load_site_config(path).output.csv_file_name == value
+
+
 # ---------------------------------------------------------------------------
 # find_site_config
 # ---------------------------------------------------------------------------

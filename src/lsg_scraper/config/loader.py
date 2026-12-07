@@ -618,7 +618,7 @@ def _check_change_types(config: SiteConfig) -> None:
 
 
 def _check_output_paths(config: SiteConfig) -> None:
-    """Rules 19, 21 and 22: a relative output folder and plain, safe, different file names."""
+    """Rules 19 and 21 to 24: a safe relative output folder and safe, different file names."""
     path = config.source_path
     output = config.output
 
@@ -636,6 +636,18 @@ def _check_output_paths(config: SiteConfig) -> None:
         )
     if ".." in directory_path.parts:
         raise ConfigError(path, "output.directory", f"must not contain '..', found {directory!r}")
+    # Rule 23: no folder in the path may be a Windows device name, for example
+    # "con" or "data/nul". As in rule 21, Windows looks only at the part before
+    # the first dot, and it also ignores spaces at the end of that part.
+    for part in directory_path.parts:
+        base_name = part.split(".", 1)[0].rstrip(" ")
+        if base_name.upper() in _WINDOWS_RESERVED_NAMES:
+            raise ConfigError(
+                path,
+                "output.directory",
+                f"{part!r} in {directory!r} is a reserved device name on Windows; "
+                "choose another folder name",
+            )
 
     file_names = {
         "output.csv_file_name": output.csv_file_name,
@@ -649,6 +661,11 @@ def _check_output_paths(config: SiteConfig) -> None:
                 "must be a plain file name (letters, digits, _, . and -, "
                 f"starting with a letter or digit), found {name!r}",
             )
+        # Rule 24: Windows drops a dot at the end of a file name, so "x.csv."
+        # would be the same file as "x.csv". Rule 19 allows only ASCII
+        # characters, so isalnum() here means an ASCII letter or digit.
+        if not name[-1].isalnum():
+            raise ConfigError(path, key, f"must end with a letter or digit, found {name!r}")
         # Rule 21: Windows looks only at the part before the first dot, so
         # "con.csv" and "con.backup.csv" are refused just like "con".
         base_name = name.split(".", 1)[0]
