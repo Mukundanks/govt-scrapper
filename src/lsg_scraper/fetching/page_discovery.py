@@ -1,6 +1,11 @@
 """Find the URLs of the pages to download (Next link, Last link or fallback range)."""
 
+import urllib.parse
+
+from bs4 import BeautifulSoup
+
 from lsg_scraper.config import FetchSettings
+from lsg_scraper.fetching.errors import FetchError
 
 
 def find_next_page_url(html: str, current_url: str, next_link_selector: str) -> str | None:
@@ -18,9 +23,9 @@ def find_next_page_url(html: str, current_url: str, next_link_selector: str) -> 
         The absolute URL of the next page, or None if there is no Next link.
 
     Raises:
-        NotImplementedError: Until Sprint 1.
+        FetchError: If the link leads to another site, or from ``https`` to ``http``.
     """
-    raise NotImplementedError("Sprint 1: Engineer A")
+    return _find_link_url(html, current_url, next_link_selector)
 
 
 def find_last_page_url(html: str, current_url: str, last_link_selector: str) -> str | None:
@@ -37,9 +42,9 @@ def find_last_page_url(html: str, current_url: str, last_link_selector: str) -> 
         The absolute URL of the last page, or None if there is no Last link.
 
     Raises:
-        NotImplementedError: Until Sprint 1.
+        FetchError: If the link leads to another site, or from ``https`` to ``http``.
     """
-    raise NotImplementedError("Sprint 1: Engineer A")
+    return _find_link_url(html, current_url, last_link_selector)
 
 
 def fallback_page_urls(settings: FetchSettings) -> list[str]:
@@ -54,8 +59,48 @@ def fallback_page_urls(settings: FetchSettings) -> list[str]:
 
     Returns:
         The page URLs, in page order.
+    """
+    # range() stops before its end value, so + 1 includes the last page.
+    return [
+        settings.page_url_template.format(page_number=number)
+        for number in range(settings.fallback_first_page, settings.fallback_last_page + 1)
+    ]
+
+
+def _find_link_url(html: str, current_url: str, selector: str) -> str | None:
+    """Return the absolute URL of the first link that matches ``selector``.
+
+    Args:
+        html: The HTML of the current page.
+        current_url: The absolute URL the HTML came from.
+        selector: CSS selector for the link.
+
+    Returns:
+        The absolute URL, or None if no link matches or the link has no href.
 
     Raises:
-        NotImplementedError: Until Sprint 1.
+        FetchError: If the link leads to another site, or from ``https`` to ``http``.
     """
-    raise NotImplementedError("Sprint 1: Engineer A")
+    soup = BeautifulSoup(html, "html.parser")
+    link = soup.select_one(selector)
+    if link is None:
+        return None
+
+    # get() can also return a list for some attributes, or None when missing,
+    # so only a non-empty string counts as a link.
+    href = link.get("href")
+    if not isinstance(href, str) or not href.strip():
+        return None
+
+    absolute = urllib.parse.urljoin(current_url, href.strip())
+
+    # The run must stay on the site it started on (O-17). Comparing the scheme
+    # too means a link from https to http is refused as well.
+    current_parts = urllib.parse.urlsplit(current_url)
+    absolute_parts = urllib.parse.urlsplit(absolute)
+    if (absolute_parts.scheme, absolute_parts.netloc) != (
+        current_parts.scheme,
+        current_parts.netloc,
+    ):
+        raise FetchError(f"The link {absolute} leaves the site of {current_url}.")
+    return absolute
