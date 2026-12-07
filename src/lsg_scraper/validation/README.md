@@ -7,4 +7,4 @@ May import: `lsg_scraper.config`, `lsg_scraper.parsing` and `lsg_scraper.process
 
 ## Files
 
-- `checks.py`: `run_checks`, `CheckResult` and `ValidationReport`.
+- `checks.py`: `run_checks`, `CheckResult` and `ValidationReport`. Every check of spec section 5 runs, even after a failure, and gives one result with the expected and found values. Letter counts and unique columns give one result each. Pages are named by number, counted from 1.
