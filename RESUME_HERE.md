@@ -9,7 +9,7 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - `s00_config_checks` (Engineer A, rules 17 to 19) is merged on `main` as `14309fd` (fast-forward) and was reviewed by the manager. Check script on merged `main`: 4 of 4 PASS, 75 tests.
 - Working: the `config` module (loading and 19 checks), tooling, architecture tests, network block in tests.
 - Stubs: `fetching`, `parsing`, `processing`, `validation`, `output`, `pipeline`, `web`, `cli` handlers.
-- Next: the client decides O-05 to O-08, then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
+- Next: the client commits the `s00_config_checks_2` prompt and runs it with Engineer A (fix queue item 1), then the Sprint 1 prompts (Engineer A: `fetching`; Engineer B: `parsing`, `processing`, `validation`, `output`).
 
 ## Locked decisions
 
@@ -32,18 +32,11 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 ## Open items (waiting on the client)
 
-Raised by Engineer A under "Noticed but not touched" in `s00_config_checks`. The manager's recommendation is in brackets.
-
-| ID | Question |
-| --- | --- |
-| O-05 | Two tracked columns may share one change type, so the ledger cannot tell which column changed. Add a check? (Yes.) |
-| O-06 | `csv_file_name` and `ledger_file_name` may be the same, so one file would overwrite the other. Add a check? (Yes.) |
-| O-07 | Windows reserved names such as `con.csv` pass the file-name rule; writing would fail with an error, not wrong data. Add a check? (Yes, small.) |
-| O-08 | `directory = "."` (project folder) and folder names with spaces are accepted. Change? (No; both are safe.) |
+None.
 
 ## Closed items
 
-All decided by the client on 2026-12-06, accepting the manager's recommendation.
+All decided by the client on 2026-12-06, accepting the manager's recommendation. O-05 to O-08 were raised by Engineer A in `s00_config_checks`.
 
 | ID | Question | Decision |
 | --- | --- | --- |
@@ -51,13 +44,21 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-02 | `Co-Authored-By` line in engineer commits | No. Prompts give the exact message, with no co-author line. |
 | O-03 | `[site] id` must match the file name | Add the check, in one small config prompt before Sprint 1. |
 | O-04 | Extra config checks: ledger change-type names (well formed, not a built-in type such as `added`); output folder and file names (relative, no `..`, plain file names) | Add them in the same config prompt as O-03. |
+| O-05 | Two tracked columns may share one change type | Add a check (no two tracked columns share a change type). |
+| O-06 | `csv_file_name` and `ledger_file_name` may be the same | Add a check (the two names must differ). |
+| O-07 | Windows reserved names such as `con.csv` pass the file-name rule | Add a check (reject reserved device names). |
+| O-08 | `directory = "."` and folder names with spaces are accepted | No change; both are safe. |
 
 ## Fix queue
 
-None. (Item 1, `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`.)
+1. Config prompt for O-05, O-06 and O-07 (Engineer A, before Sprint 1): `docs/prompts/s00_config_checks_2.md`, written 2026-12-06, status Ready.
+
+Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`.
 
 ## Session log (newest first)
 
+- 2026-12-06: `s00_config_checks_2` prompt written (rules 20 to 22). Pre-flight: the given constant passes ruff and format; reserved-name cases checked; test filter matches no existing test; baseline 75 tests.
+- 2026-12-06: Client accepted O-05 to O-08 as recommended (checks for O-05 to O-07; no change for O-08).
 - 2026-12-06: `feature/s00_config_checks` fast-forwarded into `main` (`14309fd`); check script 4 of 4 PASS, 75 tests. Review notes committed.
 - 2026-12-06: `s00_config_checks` report reviewed against the real files: diff, LF line endings, check script (75 tests), hooks, no email. SIM300 assert swap accepted; logged as M-003. O-05 to O-08 opened.
 - 2026-12-06: `s00_config_checks` prompt written (rules 17 to 19). Pre-flight: baseline 52 tests, replacement strings each appear once in the site file, reserved names equal `ChangeType`.
