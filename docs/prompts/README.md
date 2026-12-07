@@ -8,4 +8,4 @@ Status values: Ready, Running, Done, Reviewed, Merged.
 | --- | --- | --- | --- | --- | --- |
 | `s00_skeleton` | Sprint 0: project skeleton, config module, tooling, docs | Engineer A | `main` (first commit) | `236ad6c` | Merged (reviewed 2026-12-06) |
 | `s00_config_checks` | Sprint 0 follow-up: config rules 17 to 19 (O-03, O-04) | Engineer A | `feature/s00_config_checks` | `14309fd` | Merged (reviewed 2026-12-06) |
-| `s00_config_checks_2` | Sprint 0 follow-up: config rules 20 to 22 (O-05, O-06, O-07) | Engineer A | `feature/s00_config_checks_2` | | Ready |
+| `s00_config_checks_2` | Sprint 0 follow-up: config rules 20 to 22 (O-05, O-06, O-07) | Engineer A | `feature/s00_config_checks_2` | `a0448bb` | Merged (reviewed 2026-12-07) |
