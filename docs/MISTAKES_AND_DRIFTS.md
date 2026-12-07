@@ -72,6 +72,7 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Decision: Leave it out until the publishing decision.
 - Decided by: Client, 2026-12-06
 - Status: Accepted
+- Update 2026-12-07: Publishing decided. `authors` is added back, names only, no email: the client (Mukundanks) as author and Claude (Anthropic) as co-author, with the MIT licence (client's decisions). Done by prompt `s02_publish_licence_authors`. The copyright line in `LICENSE` names only the client.
 
 ### D-002: `output` built by Engineer A, in parallel with `validation`
 
