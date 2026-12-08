@@ -69,6 +69,15 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Safeguard: Text the manager gives for an engineer states only what the manager has seen in a tool result; anything still to be done by the client is written as "after the client has done X", and the manager checks `main` (`git ls-files` of the prompt) before telling the client to paste.
 - Status: Mitigated
 
+### M-008: Whitespace rule C-01 let line breaks reach the dataset, and the first output check missed a case (manager spec gap)
+
+- Date: 2026-12-08
+- Where: Spec C-01 (the manager's recommendation, accepted 2026-12-06), the `s01_parsing_table` prompt, and the manager's first check of the live run's CSV
+- What happened: C-01 kept whitespace inside a cell unchanged. Discovery read only pages 0 and 59, which hold no such name, and no check looked at the characters inside a value. The first live run then wrote 14 names that a browser shows with one space: 13 with a line break from the HTML and 1 with two spaces. The manager's first CSV check split the file on line breaks (which hid the 13) and did not look for double spaces (which hid the 14th); it found them only by parsing the CSV properly and by comparing with a re-check.
+- Effect: Nothing was committed; the run's CSV stays untracked until the fix. Issue #19, one fix prompt, and a re-check of the saved pages (no new download).
+- Safeguard: (1) Check 9 "Clean text" now refuses any value with a line break, tab, other control character or extra spaces, so this kind of fault stops the run. (2) The manager checks an output file with the `csv` module (`newline=""`), never by splitting lines, and looks for control characters and double spaces in every cell. (3) When a spec rule copies text from a source, the manager looks at more than the sample pages before recommending it (here: the whole saved live run).
+- Status: Mitigated
+
 ## Part B: Drifts
 
 ### D-001: No `authors` field in `pyproject.toml`

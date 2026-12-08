@@ -75,7 +75,7 @@ The manager checked these with read-only requests on 2026-12-06: robots.txt, pag
 | Localbody Name | As on the site. |
 | Localbody Code | As on the site. |
 | Website | `https://` + the visible link text + `/`. Example: `adatpanchayat.lsgkerala.gov.in` becomes `https://adatpanchayat.lsgkerala.gov.in/`. Client confirmed this form. |
-| Whitespace | Leading and trailing whitespace from the HTML is removed. Nothing inside the text is changed. (C-01) |
+| Whitespace | Every run of whitespace in a cell (spaces, tabs, line breaks, non-breaking spaces) becomes one space, and whitespace at both ends is removed, so the text reads as the site shows it. (C-01, changed by O-45 on 2026-12-08: the first live run found 14 names with a line break or two spaces inside.) |
 | Writing | Only after every check in section 5 passes. Written to a temporary file first, then moved into place, so a failed run never leaves a half-written CSV. |
 
 ### 4.2 Update ledger
@@ -115,6 +115,7 @@ The client's rule: "do not write wrong data and it is a must." If any check fail
 6. Every `Localbody Code` is one of the letters above followed by 6 digits (`^[BCDGM][0-9]{6}$`).
 7. Every `Localbody Code` is unique.
 8. No `Localbody Name`, `Localbody Code` or website text is empty.
+9. No value has a line break, tab, other control character or extra spaces (added by O-45, 2026-12-08).
 
 All expected values (total, letter counts, pattern) live in the site settings file, not in the code.
 
@@ -241,7 +242,7 @@ The client accepted the manager's recommendation on each point on 2026-12-06.
 
 | ID | Question | Decision |
 | --- | --- | --- |
-| C-01 | Remove leading and trailing whitespace from each cell? | Yes. Inner text unchanged. |
+| C-01 | Remove leading and trailing whitespace from each cell? | Yes. Inner text unchanged. Changed 2026-12-08 by O-45: every run of whitespace inside a cell becomes one space, and check 9 refuses values that are not clean. |
 | C-02 | A simple command-line run besides the UI? | Yes, minimal: `uv run lsg-scraper run lsgkerala_websites`, and re-checking a saved run without downloading. |
 | C-03 | Minimum Python version | `requires-python = ">=3.12"`, tested on 3.15.2. |
 | C-04 | Time zone for ledger timestamps | India Standard Time (`+05:30`). |
