@@ -52,9 +52,29 @@ def test_link_cell_gives_visible_text_not_href() -> None:
     assert parse_table(html, "table.data").rows == (("1", "x.example"),)
 
 
-def test_outer_whitespace_removed_inner_kept() -> None:
+def test_whitespace_inside_a_cell_becomes_one_space() -> None:
     html = _page("<tr><td>\n  Adat  Grama\tPanchayat \n</td><td> 2 </td></tr>")
-    assert parse_table(html, "table.data").rows == (("Adat  Grama\tPanchayat", "2"),)
+    assert parse_table(html, "table.data").rows == (("Adat Grama Panchayat", "2"),)
+
+
+def test_line_breaks_inside_names_become_one_space() -> None:
+    # As on the live site (Issue #19): the HTML of these names holds a line break.
+    html = _page(
+        "<tr><td>Kalikavu\r\n Block Panchayat</td><td>Thrikkakara\n Municipality</td></tr>"
+    )
+    assert parse_table(html, "table.data").rows == (
+        ("Kalikavu Block Panchayat", "Thrikkakara Municipality"),
+    )
+
+
+def test_non_breaking_spaces_become_plain_spaces() -> None:
+    html = _page("<tr><td>Adat&nbsp;Grama\u00a0Panchayat</td><td>&nbsp;2&nbsp;</td></tr>")
+    assert parse_table(html, "table.data").rows == (("Adat Grama Panchayat", "2"),)
+
+
+def test_header_whitespace_becomes_one_space() -> None:
+    head = "<tr><th>Localbody\r\n  Name</th><th> B </th></tr>"
+    assert parse_table(_page("", head), "table.data").headers == ("Localbody Name", "B")
 
 
 def test_non_ascii_text_is_kept() -> None:
