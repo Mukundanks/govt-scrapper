@@ -1,0 +1,102 @@
+/*
+ * Styles of the lsg-scraper page. Plain CSS with the computer's own fonts:
+ * nothing is loaded from other websites (spec section 7).
+ */
+
+body {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 1rem 1.5rem 3rem;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #1f2328;
+  background: #ffffff;
+}
+
+h1 {
+  margin-bottom: 0.25rem;
+}
+
+h2 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+  border-bottom: 1px solid #d0d7de;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.controls .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+select,
+button {
+  font: inherit;
+  padding: 0.25rem 0.75rem;
+}
+
+.status {
+  font-size: 1.125rem;
+}
+
+.status.succeeded {
+  color: #1a7f37;
+  font-weight: bold;
+}
+
+.status.failed {
+  color: #cf222e;
+  font-weight: bold;
+}
+
+.error {
+  color: #cf222e;
+}
+
+/* Long URLs wrap instead of making the page wider. */
+.url {
+  overflow-wrap: anywhere;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #d0d7de;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f6f8fa;
+}
+
+/* The data table can be wide; it scrolls on its own instead of the page. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* The result message can have several long lines: keep them, but wrap them. */
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+.match {
+  background: #dafbe1;
+}
+
+.mismatch {
+  background: #ffebe9;
+}
