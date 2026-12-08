@@ -60,6 +60,15 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Safeguard: When a prompt lists the errors to catch around a file read, include decoding errors, and the pre-flight adds a test with bytes that are not valid text for every file the code reads.
 - Status: Mitigated
 
+### M-007: Paste-in text for an engineer stated a step as done before it was (manager error)
+
+- Date: 2026-12-08
+- Prompt: `s02_ci_workflow`, answers to the engineer's starting-state questions
+- What happened: The engineer stopped at Step 1 because the prompt file was not on `main` (PR #4 not yet merged; the worktree was created before it). The manager's paste-in answer said "the records PR has now been merged" and was written as a fact, not as a condition. It was pasted before the client had pushed the new commit and merged PR #4, so the engineer's fast-forward did nothing and the engineer stopped again. The engineer asked before fetching, as the prompt requires.
+- Effect: Two extra round trips; no wrong change. The engineer's Step 1 check caught it both times.
+- Safeguard: Text the manager gives for an engineer states only what the manager has seen in a tool result; anything still to be done by the client is written as "after the client has done X", and the manager checks `main` (`git ls-files` of the prompt) before telling the client to paste.
+- Status: Mitigated
+
 ## Part B: Drifts
 
 ### D-001: No `authors` field in `pyproject.toml`
