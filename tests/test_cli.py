@@ -1,4 +1,4 @@
-"""Tests for the ``run`` and ``recheck`` commands of the command line."""
+"""Tests for the ``run``, ``recheck`` and ``ui`` commands of the command line."""
 
 from pathlib import Path
 
@@ -82,3 +82,21 @@ def test_recheck_passes_the_run_folder(
     assert cli.main(["recheck", "lsgkerala_websites", run_folder]) == exit_code
     assert calls == [("lsgkerala_websites", tmp_path / "sites", tmp_path, Path(run_folder))]
     assert capsys.readouterr().out.splitlines() == ["Reading tables", "Final message"]
+
+
+def test_ui_serves_from_the_project_folder_on_the_given_port(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[Path, Path, int]] = []
+
+    def fake_serve(sites_dir: Path, project_root: Path, port: int = 5000) -> None:
+        calls.append((sites_dir, project_root, port))
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli, "serve", fake_serve)
+    assert cli.main(["ui", "--port", "5050"]) == 0
+    assert cli.main(["ui"]) == 0
+    assert calls == [
+        (tmp_path / "sites", tmp_path, 5050),
+        (tmp_path / "sites", tmp_path, cli.DEFAULT_UI_PORT),
+    ]

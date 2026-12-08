@@ -1,9 +1,10 @@
 """Command line for lsg-scraper: ``run``, ``recheck`` and ``ui``.
 
-``run`` and ``recheck`` work from the project folder (the folder the command is
+All three commands work from the project folder (the folder the command is
 started in): the site settings are read from its ``sites/`` folder, and
-``cache/`` and ``output/`` are written there. Each new progress status is
-printed once, then the result. The exit code is 0 on success and 1 on failure.
+``cache/`` and ``output/`` are written there. ``run`` and ``recheck`` print
+each new progress status once, then the result, and exit with 0 on success
+and 1 on failure. ``ui`` serves the local web UI on 127.0.0.1 until stopped.
 """
 
 import argparse
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from lsg_scraper.pipeline.progress import ProgressSnapshot
 from lsg_scraper.pipeline.runner import RunResult, recheck_saved_run, run_site
+from lsg_scraper.web.app import serve
 
 DEFAULT_UI_PORT = 5000
 
@@ -100,18 +102,20 @@ def _handle_recheck(args: argparse.Namespace) -> int:
 
 
 def _handle_ui(args: argparse.Namespace) -> int:
-    """Start the local web UI on ``args.port``.
+    """Start the local web UI on ``args.port`` and serve it until stopped.
+
+    Like ``run``, it works from the project folder: settings from ``sites/``,
+    ``cache/`` and ``output/`` written there.
 
     Args:
         args: Parsed arguments with ``port``.
 
     Returns:
         0 when the server stops normally.
-
-    Raises:
-        NotImplementedError: Until Sprint 2.
     """
-    raise NotImplementedError("Sprint 2: Engineer B")
+    project_root = Path.cwd()
+    serve(project_root / "sites", project_root, port=args.port)
+    return 0
 
 
 class _StatusPrinter:
