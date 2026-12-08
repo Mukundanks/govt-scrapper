@@ -2,7 +2,7 @@
 
 Manager's handoff file for lsg-scraper. Update after every step so a new chat can continue from it.
 
-## Current state (2026-12-07)
+## Current state (2026-12-08)
 
 - Spec: `docs/REQUIREMENTS.md` v1.0, approved 2026-12-06.
 - Sprint 0 (`s00_skeleton`, Engineer A) is merged on `main` as `236ad6c` and was reviewed by the manager. The manager re-ran `uv run python scripts/check.py` (4 of 4 PASS, 52 tests), checked the sample page hashes, the clean tree, and that the client's email is in no tracked file.
@@ -18,11 +18,12 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - **Published (2026-12-07):** the repository is public at https://github.com/Mukundanks/govt-scrapper (remote `origin`). Only `main` was pushed, at `9e8a2b5`; GitHub detects the MIT licence. `s02_publish_licence_authors` (Engineer A, `9e8a2b5`, fast-forward) added `LICENSE` (MIT, copyright the client), `license` and `authors` (the client and Claude (Anthropic), names only) in `pyproject.toml`, and the README licence and authors sections (the saved sample pages are not covered by MIT). Check script: 4 of 4 PASS, 272 tests. Before the push the manager checked all 48 commits and every branch: author and committer are the GitHub noreply address only; no personal email or Windows user name in any commit message or tracked file; no secrets, `.env`, database or cache files; no file over 1 MB in history. All of `docs/` (prompts, logs, this file) is public by the client's choice.
 - Git identity: the client's global `user.email` is the GitHub noreply address; new commits are safe. The client should keep GitHub's "Keep my email addresses private" and "Block command line pushes that expose my email" on.
 - From now on, anything that reaches `main` must also be pushed to `origin` by the client; the manager never pushes.
+- **Pull-request workflow, decided by the client 2026-12-08 (O-26 to O-29):** every prompt's branch reaches `main` only through a GitHub pull request. Engineers commit locally as before and never push; the client pushes the branch and opens the PR; the manager reviews; the client merges on GitHub with "Create a merge commit". Manager records go through their own `docs/...` branch and PR. `main` gets a ruleset (no direct push, no force push, no deletion, PR required with 0 approvals). See "Pull-request flow" under Team and process.
 - Local leftovers the client may clean up: the worktree `D:\Study\open_source\scrapper_worktrees\s02_publish_licence_authors` (merged; remove after its session is closed); the two pair logs in `D:\Study\open_source\scrapper_worktrees\`; the mirror backup `D:\Study\open_source\scrapper_backup_before_rewrite.git` (holds the old personal email: never push it; delete when no longer needed). The 15 local branches stay local (all merged; not pushed).
-- No open items, no prompt running. Fix queue: one later small docs prompt (see Fix queue).
+- No prompt running. Open item O-30 (client sets the `main` ruleset and merge settings on GitHub). Fix queue: one later small docs prompt (see Fix queue).
 - Sprint 2 way of working, decided by the client 2026-12-07 (D-003, O-23 to O-25): both engineers work together, pipeline first (done), then `web`. Each owns files on their own branch, they talk directly (session to session) and each keeps a log file outside git, they review each other's code, report bugs to the owner, merge each other's branch (`git merge --no-ff` of the partner's branch only), and send anything outside scope to the client as a change request, which the manager checks against the project rules and security policy.
 - **Next, in a new chat, in this order** (each needs the client's decision first):
-  1. **Pull-request workflow** (client's goal: real GitHub activity and achievements such as Pull Shark, without fake PRs). Proposal to put to the client: each prompt's branch is pushed and becomes a PR; the manager reviews the PR; the client merges it on GitHub; manager records also go through a PR or are pushed by the client. Questions to ask: who pushes branches (engineers may need permission to push their own branch only), merge style on GitHub (merge commit, as now), branch protection on `main`, and whether the engineers' prompts change (VERIFY against `origin/main`, PR description format). Update the "Team and process" and prompt-writing sections here, and the skill's rule that engineers never push.
+  1. ~~**Pull-request workflow**~~ Decided 2026-12-08 (O-26 to O-29). Left: the client sets the ruleset (O-30), then pushes and merges the first PR, `docs/manager-pr-workflow` (this records change).
   2. **Bugs as GitHub Issues** (the sdlc-manager skill's flow after the first push): no bugs are open (B-001 closed). Ask how the Issue number goes into prompt IDs, branch names and commit messages. Consider turning the Fix queue docs item into the first Issue.
   3. **CI on GitHub** (security section of the skill): there is no `.github/` yet. Propose a workflow that runs `scripts/check.py` and gitleaks on every PR, with minimal permissions and actions pinned by commit hash. Needs a prompt and the client's approval.
   4. **The `web` phase prompts**, both engineers together under the pairing rules (D-003); the manager proposes the split (spec sections 7 and 10) and asks open questions first. The first live run stays the client's, from the web UI, after Sprint 2.
@@ -60,6 +61,17 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 - Parallel work: each instance in its own git worktree and branch. Step 1 checks branch, clean tree and HEAD.
 - Engineers commit in the terminal so the hooks run. Never `--no-verify`.
 
+## Pull-request flow (from 2026-12-08, O-26 to O-29)
+
+1. Before creating any worktree, the client brings local `main` up to date: `git -C D:\Study\open_source\scrapper pull --ff-only origin main`. Step 1 of each prompt still checks `HEAD` equals `main`, and `main` equals `origin/main`.
+2. The engineer works and commits on its branch as before. Engineers never push and never open PRs.
+3. After the engineer's report, the client pushes the branch and opens the PR with the two commands the manager gives (`git push -u origin <branch>`; `gh pr create --base main --head <branch> --title "<commit subject>" --body-file <file>`). The PR body names the prompt ID and links `docs/prompts/<prompt id>.md`; the manager writes it.
+4. The manager reviews the real branch as before (files, hashes, messages, check script in a scratch clone) and gives the client the verdict in chat. The manager does not post on GitHub unless the client asks.
+5. The client merges on GitHub with "Create a merge commit" (no squash, no rebase), then repeats step 1 locally.
+6. Manager records: committed on a `docs/<short-name>` branch in the manager's worktree; the client pushes it and merges its PR the same way. The manager never commits on `main`.
+7. Paired work (D-003): when engineers merge each other's branch, one PR then carries both halves; which branch becomes the PR is decided when the `web` prompts are written.
+8. Old local branches (the 15 merged ones) stay unpushed.
+
 ## How a Sprint 1 prompt is written and run (lessons so far)
 
 - The client creates each engineer's worktree with the one command in the prompt's "Before you run this" section: `git -C D:\Study\open_source\scrapper worktree add -b feature/<prompt id> D:\Study\open_source\scrapper_worktrees\<prompt id> main`. The engineer runs `uv sync` first (each worktree has its own `.venv`).
@@ -88,7 +100,9 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 ## Open items (waiting on the client)
 
-None.
+| ID | Item | Status |
+| --- | --- | --- |
+| O-30 | Set on GitHub (the manager does not change repository settings): (a) Settings > General > Pull Requests: allow merge commits only (untick squash and rebase); tick "Automatically delete head branches". (b) Settings > Rules > Rulesets > New branch ruleset: name `protect-main`, enforcement Active, target the default branch, empty bypass list; tick "Restrict deletions", "Block force pushes", "Require a pull request before merging" with 0 required approvals (a sole maintainer cannot approve their own PR). Leave "Require linear history" off (it would block merge commits). Add "Require status checks" only after CI exists. | Open |
 
 ## Closed items
 
@@ -121,6 +135,10 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-23 | Sprint 2 pairing: how do the two engineers talk? | Client chose: directly, session to session, and every agreement, bug or change request also written to each engineer's own log file (outside git), read by the manager at review. Fallback: the log, with the client passing word. |
 | O-24 | Sprint 2 pairing: how do they share code? | Client chose: split the pipeline in halves along what each built (A: download and command line; B: check step and runner), each on their own branch, merging the partner's branch to test together; the client merges into `main` after review. |
 | O-25 | What does a run do when robots.txt cannot be downloaded (404, 500, no connection)? | Client chose: stop the run, with a clear message; the client investigates. |
+| O-26 | Pull requests: who pushes each prompt's branch? | Client chose (as recommended, 2026-12-08): the client pushes and opens the PR; engineers keep no push rights. |
+| O-27 | Pull requests: merge style on GitHub? | Client chose (as recommended): merge commit, as now; every engineer commit and its prompt ID stay in history. |
+| O-28 | Protect `main` on GitHub? | Client chose (as recommended): yes, a PR is required (ruleset set by the client, O-30). |
+| O-29 | How do manager records reach `main`? | Client chose (as recommended): their own `docs/...` branch and PR. |
 
 ## Fix queue
 
@@ -129,6 +147,8 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s00_config_checks_2` for O-05 to O-07, merged 2026-12-07 as `a0448bb`. `s00_config_checks_3` for O-09 and O-10, merged 2026-12-07 as `cdf3c1c`.
 
 ## Session log (newest first)
+
+- 2026-12-08: New chat. Manager checked: `main` = `origin/main` = `2fec453`, clean tree, no `.github/`, no PRs or Issues on GitHub; worktree `s02_publish_licence_authors` still present. Client decided the pull-request workflow (O-26 to O-29, all as recommended); O-30 opened for the GitHub settings. Records committed on `docs/manager-pr-workflow` in the manager's worktree, to be the first PR.
 
 - 2026-12-07: `s02_publish_licence_authors` report reviewed: one commit `9e8a2b5` on `1f7ff6f`, exactly `LICENSE`, `README.md`, `pyproject.toml`; all three hashes equal the pre-flight (`1b48753`, `76b7964`, `ff7944c`); message exact, noreply author. Manager's pre-publish check passed (see Current state). Client fast-forwarded `main` to `9e8a2b5`, created the public repository `Mukundanks/govt-scrapper` and pushed `main` only; manager confirmed with `git ls-remote` and `gh repo view` (public, MIT detected, default branch `main`). Resume file brought up to date for a new chat.
 - 2026-12-07: Client chose the MIT licence and `authors` = himself with Claude (Anthropic) as co-author (D-001 closed). Prompt `s02_publish_licence_authors` written and pre-flighted on a scratch clone at `a0f97e8`: `uv.lock` unchanged, `uv build` metadata correct (`License-Expression: MIT`, both authors, `Private :: Do Not Upload` kept), 272 tests, 4 of 4 PASS, pre-commit clean; the prompt's blocks reproduce the trial files byte for byte. Added to the README: the two saved sample pages are copies of public lsgkerala.gov.in pages and are not covered by MIT. Checked: no Windows user name or personal path in tracked files (only `D:\Study\open_source\...` project paths).
