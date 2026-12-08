@@ -22,12 +22,12 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - Local leftovers the client may clean up: the worktree `D:\Study\open_source\scrapper_worktrees\s02_publish_licence_authors` (merged; remove after its session is closed); the two pair logs in `D:\Study\open_source\scrapper_worktrees\`; the mirror backup `D:\Study\open_source\scrapper_backup_before_rewrite.git` (holds the old personal email: never push it; delete when no longer needed). The 15 local branches stay local (all merged; not pushed).
 - PR #1 (`docs/manager-pr-workflow`) merged on GitHub as `1bb9976` (2026-12-08), the first change through a pull request. PR #2 (`docs/manager-issues`) merged as `c36fce7`.
 - **Bugs as GitHub Issues, decided by the client 2026-12-08 (O-31 to O-34):** bugs and small fixes are tracked as Issues; the Issue number replaces the B-ID; the client creates each Issue from the manager's text; `docs/BUG_LOG.md` is history only. See "Issue flow" under Team and process.
-- No prompt running. CI is live: `s02_ci_workflow` merged as PR #5 (`b784e03`); every PR now runs `checks (windows-latest)`, `checks (ubuntu-latest)` and `gitleaks`. Issue #3 open (the docs Fix queue item, Low; no prompt yet). Open item O-39 (add the three checks as required in the ruleset).
+- No prompt running. CI is live: `s02_ci_workflow` merged as PR #5 (`b784e03`); every PR must pass `checks (windows-latest)`, `checks (ubuntu-latest)` and `gitleaks` (required in the ruleset, O-39 closed). Prompt `docs_3_docstrings` (Issue #3) is Ready; it reaches `main` with the records PR `docs/manager-issue-3`.
 - Sprint 2 way of working, decided by the client 2026-12-07 (D-003, O-23 to O-25): both engineers work together, pipeline first (done), then `web`. Each owns files on their own branch, they talk directly (session to session) and each keeps a log file outside git, they review each other's code, report bugs to the owner, merge each other's branch (`git merge --no-ff` of the partner's branch only), and send anything outside scope to the client as a change request, which the manager checks against the project rules and security policy.
 - **Next, in a new chat, in this order** (each needs the client's decision first):
   1. ~~**Pull-request workflow**~~ Decided 2026-12-08 (O-26 to O-29); first PR merged. Left: fix the ruleset target (O-30).
   2. ~~**Bugs as GitHub Issues**~~ Decided 2026-12-08 (O-31 to O-34); first Issue is #3 (docs Fix queue item).
-  3. ~~**CI on GitHub**~~ Done 2026-12-08: PR #5 merged, first run green. Left: O-39.
+  3. ~~**CI on GitHub**~~ Done 2026-12-08: PR #5 merged, first run green; checks required (O-39 closed).
   4. **The `web` phase prompts**, both engineers together under the pairing rules (D-003); the manager proposes the split (spec sections 7 and 10) and asks open questions first. The first live run stays the client's, from the web UI, after Sprint 2.
 - Notes carried from the pipeline into `web`: (1) The UI shows the run's one `ProgressSnapshot` (status text, pages done and total, counts, check results, `result_message`); `run_site` and `recheck_saved_run` never raise for a failed run and return a `RunResult`. (2) A failure message can have several lines (one per page); the status shows only the first line, the full message is in `result_message`. (3) Known gap, accepted: if the CSV is written and then the ledger cannot be, the run fails with a message that says so. (4) Robots.txt that cannot be read stops the run (O-25). (5) Folder timestamps are `%Y-%m-%dT%H-%M-%S` in the settings offset; ledger timestamps are ISO with offset.
 
@@ -114,7 +114,7 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 | ID | Item | Status |
 | --- | --- | --- |
 | O-30 | Set on GitHub (the manager does not change repository settings): (a) Settings > General > Pull Requests: allow merge commits only (untick squash and rebase); tick "Automatically delete head branches". (b) Settings > Rules > Rulesets > New branch ruleset: name `protect-main`, enforcement Active, target the default branch, empty bypass list; tick "Restrict deletions", "Block force pushes", "Require a pull request before merging" with 0 required approvals (a sole maintainer cannot approve their own PR). Leave "Require linear history" off (it would block merge commits). Add "Require status checks" only after CI exists. | Closed 2026-12-08: the client added the default branch as target; manager confirmed with `gh api` (`include: ["~DEFAULT_BRANCH"]`). Allowed merge methods in the ruleset still list all three; the repository settings allow only merge commits, so this is harmless. |
-| O-39 | After the first green CI run: add its check names (for example `checks (windows-latest)`, `checks (ubuntu-latest)`, `gitleaks`) as required status checks in the `protect-main` ruleset (O-38). | Open (waits for the CI prompt) |
+| O-39 | After the first green CI run: add its check names (for example `checks (windows-latest)`, `checks (ubuntu-latest)`, `gitleaks`) as required status checks in the `protect-main` ruleset (O-38). | Closed 2026-12-08: the three checks are required in `protect-main` (manager confirmed with `gh api`). |
 
 ## Closed items
 
@@ -162,11 +162,13 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 
 ## Fix queue
 
-- Issue #3 (https://github.com/Mukundanks/govt-scrapper/issues/3, Low, `documentation`): docstrings out of date after the pipeline and the B-001 fix (`CheckResult.detail` "page URL"; `Raises` of `read_csv` and `append_ledger`; `download_pages` and `check_and_write` docstrings; possible UTF-16 re-save hint). Prompt ID when written: `docs_3_docstrings`, branch `fix/3-docstrings`.
+- Issue #3 (https://github.com/Mukundanks/govt-scrapper/issues/3, Low, `documentation`): docstrings out of date after the pipeline and the B-001 fix (`CheckResult.detail` "page URL"; `Raises` of `read_csv` and `append_ledger`; `download_pages` and `check_and_write` docstrings; possible UTF-16 re-save hint). Prompt ID when written: `docs_3_docstrings`, branch `fix/3-docstrings`. Prompt written 2026-12-08 (Ready). Client decided: docstrings only; the UTF-16 hint is not done.
 
 Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s00_config_checks_2` for O-05 to O-07, merged 2026-12-07 as `a0448bb`. `s00_config_checks_3` for O-09 and O-10, merged 2026-12-07 as `cdf3c1c`.
 
 ## Session log (newest first)
+
+- 2026-12-08: PR #6 merged as `8c9a04c`, but the client's push of the CI-results commit `b3300e6` came after the merge, so it is merged here into `docs/manager-issue-3` (one ledger conflict, both rows kept). O-39 closed (three required checks, confirmed with `gh api`). Client chose for Issue #3: docstrings only (no UTF-16 hint), Engineer A. Prompt `docs_3_docstrings` written: five exact replacements, pre-flighted on a scratch clone at `8c9a04c` (272 tests, 4 of 4 PASS, all hooks); the blocks copied out of the saved prompt reproduce the five stated hashes. Noticed in pre-flight: the settings check neither the `first_page_url` scheme nor an upper limit for `max_pages`; `download_pages` then raises `ValueError`, which the runner turns into a failed run (no crash). Put to the client as a possible Issue.
 
 - 2026-12-08: PR #5 (`s02_ci_workflow`) ran green and was merged by the client as `b784e03`. Manager read the job logs: Linux and Windows both used CPython 3.15.2, 272 passed, 4 of 4 PASS (first test run on Linux); gitleaks job: the SHA-256 check step passed, 45 commits scanned, no leaks. Records PR #6 also ran green. Ruleset still has no required status checks (O-39 open).
 
