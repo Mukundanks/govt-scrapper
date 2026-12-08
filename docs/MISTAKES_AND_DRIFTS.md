@@ -104,3 +104,14 @@ Status values: Open, Mitigated, Closed, Accepted. A drift needs the client's app
 - Trade-off: More coordination, and engineers merge each other's branches (a new permission, limited to the partner's branch). Bug routing for `pipeline` follows the file owner, not the spec's single owner. The `web` split is decided when its prompts are written.
 - Decided by: Client, 2026-12-07
 - Status: Accepted
+
+### D-004: the web UI's data table fills in at the check step, not page by page
+
+- Date: 2026-12-08
+- Original: Spec section 7 asks for "rows collected out of 1200" as progress and a data table "that fills in as rows arrive".
+- Now: The pipeline reads the tables only after every page is downloaded (`finish.py`, step "Checking counts"), so the UI shows pages done, the total and the current URL live, and the rows, the row count and the letter counts appear together at the check step, already sorted and renumbered.
+- Why: Showing rows page by page needs a pipeline change (reading each page's table during the download), one more prompt and review cycle.
+- What is better: No change to the reviewed pipeline; the table never shows unsorted or unchecked rows.
+- Trade-off: During the download (about 60 pages, up to 10 minutes) the table stays empty and only the page progress moves.
+- Decided by: Client, 2026-12-08 (O-42)
+- Status: Accepted
