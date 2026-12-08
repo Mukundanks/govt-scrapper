@@ -13,22 +13,20 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - Sprint 1 wave 2 is merged on `main` and was reviewed by the manager: `s01_fetching_helpers` (Engineer A, `76896c1`, merge `edc9636`) and `s01_processing_records` (Engineer B, `2d7b93e`, merge `7f33334`). Check script on merged `main`: 4 of 4 PASS, 195 tests.
 - Sprint 1 wave 3 is merged on `main` and was reviewed by the manager: `s01_output_files` (Engineer A, `54ea4e6`, fast-forward) and `s01_validation_checks` (Engineer B, `f477555`, merge `20231ba`). Check script on merged `main`: 4 of 4 PASS, 237 tests. Sprint 1 is closed (wave 4 was dropped by D-002).
 - Sprint 2 pipeline phase is merged on `main` and was reviewed by the manager: `s02_pipeline_download_cli` (Engineer A, `2cee1ad`, `a908dd1`), `s02_pipeline_finish_runner` (Engineer B, `1432266`, `8079e54`) and the B-001 fix `bug_B-001_pipeline` (Engineer B, fresh session, `1e45e0e`), all merged through `fix/pipeline-bad-text-files` as `59153f0`. Check script on merged `main`: 4 of 4 PASS, 272 tests. The manager's records commit `c5effaa` is on `main` (fast-forward by the client).
-- Working: the `config` module (loading and 24 checks), all of `fetching` (`PoliteHttpClient`, robots.txt, page discovery, saved pages), `parsing` (`parse_table`), `processing` (`build_records`, `sort_and_renumber`), `validation` (`run_checks`), `output` (`write_text_atomically`, `write_csv_atomically`, `read_csv`, `compute_changes`, `append_ledger`), `pipeline` (`download_pages`, `check_and_write`, `run_site`, `recheck_saved_run`, `list_site_ids`), the `run` and `recheck` commands, tooling, architecture tests, network block in tests.
+- Working: the `config` module (loading and 24 checks), all of `fetching` (`PoliteHttpClient`, robots.txt, page discovery, saved pages), `parsing` (`parse_table`), `processing` (`build_records`, `sort_and_renumber`), `validation` (`run_checks`), `output` (`write_text_atomically`, `write_csv_atomically`, `read_csv`, `compute_changes`, `append_ledger`), `pipeline` (`download_pages`, `check_and_write`, `run_site`, `recheck_saved_run`, `list_site_ids`), the `run` and `recheck` commands, tooling, architecture tests, network block in tests, GitHub Actions CI.
 - Stubs: `web` and the `ui` command (`_handle_ui` still raises `NotImplementedError`).
 - **Published (2026-12-07):** the repository is public at https://github.com/Mukundanks/govt-scrapper (remote `origin`). Only `main` was pushed, at `9e8a2b5`; GitHub detects the MIT licence. `s02_publish_licence_authors` (Engineer A, `9e8a2b5`, fast-forward) added `LICENSE` (MIT, copyright the client), `license` and `authors` (the client and Claude (Anthropic), names only) in `pyproject.toml`, and the README licence and authors sections (the saved sample pages are not covered by MIT). Check script: 4 of 4 PASS, 272 tests. Before the push the manager checked all 48 commits and every branch: author and committer are the GitHub noreply address only; no personal email or Windows user name in any commit message or tracked file; no secrets, `.env`, database or cache files; no file over 1 MB in history. All of `docs/` (prompts, logs, this file) is public by the client's choice.
-- Git identity: the client's global `user.email` is the GitHub noreply address; new commits are safe. The client should keep GitHub's "Keep my email addresses private" and "Block command line pushes that expose my email" on.
-- From now on, anything that reaches `main` must also be pushed to `origin` by the client; the manager never pushes.
-- **Pull-request workflow, decided by the client 2026-12-08 (O-26 to O-29):** every prompt's branch reaches `main` only through a GitHub pull request. Engineers commit locally as before and never push; the client pushes the branch and opens the PR; the manager reviews; the client merges on GitHub with "Create a merge commit". Manager records go through their own `docs/...` branch and PR. `main` gets a ruleset (no direct push, no force push, no deletion, PR required with 0 approvals). See "Pull-request flow" under Team and process.
-- Local leftovers the client may clean up: the worktree `D:\Study\open_source\scrapper_worktrees\s02_publish_licence_authors` (merged; remove after its session is closed); the two pair logs in `D:\Study\open_source\scrapper_worktrees\`; the mirror backup `D:\Study\open_source\scrapper_backup_before_rewrite.git` (holds the old personal email: never push it; delete when no longer needed). The 15 local branches stay local (all merged; not pushed).
-- PR #1 (`docs/manager-pr-workflow`) merged on GitHub as `1bb9976` (2026-12-08), the first change through a pull request. PR #2 (`docs/manager-issues`) merged as `c36fce7`.
-- **Bugs as GitHub Issues, decided by the client 2026-12-08 (O-31 to O-34):** bugs and small fixes are tracked as Issues; the Issue number replaces the B-ID; the client creates each Issue from the manager's text; `docs/BUG_LOG.md` is history only. See "Issue flow" under Team and process.
-- No prompt running. CI is live and required (PR #5, O-39). `docs_3_docstrings` reviewed (`fdaab40` on `bec1699`); its PR closes Issue #3 when merged.
+- **GitHub way of working (since 2026-12-08):** `main` is protected by the ruleset `protect-main` (no direct push, no force push, no deletion, PR required with 0 approvals, required checks `checks (windows-latest)`, `checks (ubuntu-latest)` and `gitleaks`). Only merge commits are allowed, and head branches are deleted after a merge. Every change, including the manager's records, reaches `main` through a PR that the client pushes, opens and merges ("Pull-request flow" below). Bugs and small fixes are GitHub Issues ("Issue flow" below). The manager never pushes, never opens PRs or Issues, and never changes repository settings.
+- **CI (since 2026-12-08):** `.github/workflows/ci.yml` (`s02_ci_workflow`, PR #5) runs the check script on Windows and Linux (Python 3.15.2 from `.python-version`, `uv sync --locked`) and a gitleaks 8.21.2 scan of the full history (release pinned, SHA-256 checked) on every PR and every push to `main`. Read-only token, no secrets, actions pinned by commit hash. Every run so far is green; the tests pass on Linux too.
+- **`main` is at `7a016b1`** (PR #9), local `main` equals `origin/main`, 272 tests, 4 of 4 PASS. PRs so far: #1, #2, #4, #6, #7, #9 manager records; #5 CI (`s02_ci_workflow`); #8 Issue #3 fix (`docs_3_docstrings`). Issue #3 is closed (by `Fixes #3` in PR #8). No Issue is open.
+- No prompt running. No open bugs. Open item O-40 (whether to raise an Issue for two missing settings checks).
+- Local leftovers the client may clean up (close the engineer sessions first): worktrees `D:\Study\open_source\scrapper_worktrees\s02_publish_licence_authors`, `...\s02_ci_workflow` (git lists it as prunable: run `git -C D:\Study\open_source\scrapper worktree prune`) and `...\docs_3_docstrings`; the two pair logs in `D:\Study\open_source\scrapper_worktrees\`; the mirror backup `D:\Study\open_source\scrapper_backup_before_rewrite.git` (holds the old personal email: never push it; delete when no longer needed). Old local branches stay local and unpushed.
+- Git identity: the client's global `user.email` is the GitHub noreply address; new commits are safe. Keep GitHub's "Keep my email addresses private" and "Block command line pushes that expose my email" on.
 - Sprint 2 way of working, decided by the client 2026-12-07 (D-003, O-23 to O-25): both engineers work together, pipeline first (done), then `web`. Each owns files on their own branch, they talk directly (session to session) and each keeps a log file outside git, they review each other's code, report bugs to the owner, merge each other's branch (`git merge --no-ff` of the partner's branch only), and send anything outside scope to the client as a change request, which the manager checks against the project rules and security policy.
-- **Next, in a new chat, in this order** (each needs the client's decision first):
-  1. ~~**Pull-request workflow**~~ Decided 2026-12-08 (O-26 to O-29); first PR merged. Left: fix the ruleset target (O-30).
-  2. ~~**Bugs as GitHub Issues**~~ Decided 2026-12-08 (O-31 to O-34); first Issue is #3 (docs Fix queue item).
-  3. ~~**CI on GitHub**~~ Done 2026-12-08: PR #5 merged, first run green; checks required (O-39 closed).
-  4. **The `web` phase prompts**, both engineers together under the pairing rules (D-003); the manager proposes the split (spec sections 7 and 10) and asks open questions first. The first live run stays the client's, from the web UI, after Sprint 2.
+- **Next, in a new chat** (each needs the client's decision first):
+  1. **O-40**: ask the client whether to raise an Issue for the two missing settings checks (see Open items); if yes, draft its text.
+  2. **The `web` phase prompts**, both engineers together under the pairing rules (D-003); the manager proposes the split (spec sections 7 and 10) and asks open questions first, including which branch becomes the PR when the pair merges each other's branches (Pull-request flow, point 7). The first live run stays the client's, from the web UI, after Sprint 2.
+  3. Possible later prompts, only if the client wants them (O-37): a dependency audit in CI, and Dependabot for the pinned actions and dependencies.
 - Notes carried from the pipeline into `web`: (1) The UI shows the run's one `ProgressSnapshot` (status text, pages done and total, counts, check results, `result_message`); `run_site` and `recheck_saved_run` never raise for a failed run and return a `RunResult`. (2) A failure message can have several lines (one per page); the status shows only the first line, the full message is in `result_message`. (3) Known gap, accepted: if the CSV is written and then the ledger cannot be, the run fails with a message that says so. (4) Robots.txt that cannot be read stops the run (O-25). (5) Folder timestamps are `%Y-%m-%dT%H-%M-%S` in the settings offset; ledger timestamps are ISO with offset.
 
 ## History rewrite before publishing (2026-12-07)
@@ -103,6 +101,15 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 5. `docs/BUG_LOG.md` keeps B-001 as history and gets no new rows. The prompt ledger still lists every prompt, with the Issue number in its Task column.
 6. Everything else in the bug flow is unchanged: one prompt, fresh session, regression test written first, review, merge through a PR.
 
+## How the GitHub flow ran (lessons, 2026-12-08)
+
+- Push a branch before merging its PR. Commit `b3300e6` was pushed after PR #6 was merged, so it never reached `main` and had to be merged into the next records branch.
+- Before the client creates an engineer worktree, the prompt must be on `main`: "Before you run this" now ends with `git ls-files --error-unmatch docs/prompts/<id>.md` (added after the `s02_ci_workflow` false start).
+- Text the manager gives for an engineer states only what the manager has seen in a tool result; client steps still to do are written as conditions (M-007).
+- The manager checks GitHub with `gh pr list`, `gh pr checks`, `gh run view --job <id> --log` and `gh api repos/Mukundanks/govt-scrapper/rulesets` (read only), and reads job logs before calling a run green.
+- The manager's records branch is made from `origin/main` (`git fetch`, then `git checkout -b docs/<name> origin/main`) in the manager's own worktree; PR descriptions are written to files in the manager's scratchpad and passed with `--body-file` (the scratchpad may be cleared, so write them again if needed).
+- Engineer branches that are only behind `main` (no commits) can be brought up to date by one `git merge --ff-only main`, given to the engineer with the client's permission; engineers never fetch.
+
 ## Setup (Windows)
 
 1. Install uv: `py -m pip install --user uv`, then `uv --version` in a new PowerShell window.
@@ -113,8 +120,7 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 | ID | Item | Status |
 | --- | --- | --- |
-| O-30 | Set on GitHub (the manager does not change repository settings): (a) Settings > General > Pull Requests: allow merge commits only (untick squash and rebase); tick "Automatically delete head branches". (b) Settings > Rules > Rulesets > New branch ruleset: name `protect-main`, enforcement Active, target the default branch, empty bypass list; tick "Restrict deletions", "Block force pushes", "Require a pull request before merging" with 0 required approvals (a sole maintainer cannot approve their own PR). Leave "Require linear history" off (it would block merge commits). Add "Require status checks" only after CI exists. | Closed 2026-12-08: the client added the default branch as target; manager confirmed with `gh api` (`include: ["~DEFAULT_BRANCH"]`). Allowed merge methods in the ruleset still list all three; the repository settings allow only merge commits, so this is harmless. |
-| O-39 | After the first green CI run: add its check names (for example `checks (windows-latest)`, `checks (ubuntu-latest)`, `gitleaks`) as required status checks in the `protect-main` ruleset (O-38). | Closed 2026-12-08: the three checks are required in `protect-main` (manager confirmed with `gh api`). |
+| O-40 | Found in the Issue #3 pre-flight: the settings check neither that `fetch.first_page_url` is an absolute `http`/`https` URL nor an upper limit for `fetch.max_pages` (saved page names allow at most 1000 pages). A bad value makes `download_pages` raise `ValueError`, which the runner turns into a failed run (no crash, nothing written). Raise a Low Issue for two config checks, or leave it? | Open (asked 2026-12-08, not yet answered) |
 
 ## Closed items
 
@@ -159,14 +165,18 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-36 | CI: how is the secret scan done? (The gitleaks pre-commit hook scans only staged changes, so pre-commit in CI would scan nothing.) | Client chose (as recommended): a pinned gitleaks release binary, SHA-256 checked, scanning the full history; no third-party gitleaks action. |
 | O-37 | CI: scope of the first prompt? | Client chose (as recommended): check script and gitleaks only; dependency audit and Dependabot later, each as its own prompt if wanted. |
 | O-38 | CI: required check? | Client chose (as recommended): yes, added to the ruleset by the client after the first green run (O-39). |
+| O-30 | Set on GitHub (the manager does not change repository settings): (a) Settings > General > Pull Requests: allow merge commits only (untick squash and rebase); tick "Automatically delete head branches". (b) Settings > Rules > Rulesets > New branch ruleset: name `protect-main`, enforcement Active, target the default branch, empty bypass list; tick "Restrict deletions", "Block force pushes", "Require a pull request before merging" with 0 required approvals (a sole maintainer cannot approve their own PR). Leave "Require linear history" off (it would block merge commits). Add "Require status checks" only after CI exists. | Closed 2026-12-08: the client added the default branch as target; manager confirmed with `gh api` (`include: ["~DEFAULT_BRANCH"]`). Allowed merge methods in the ruleset still list all three; the repository settings allow only merge commits, so this is harmless. |
+| O-39 | After the first green CI run: add its check names (for example `checks (windows-latest)`, `checks (ubuntu-latest)`, `gitleaks`) as required status checks in the `protect-main` ruleset (O-38). | Closed 2026-12-08: the three checks are required in `protect-main` (manager confirmed with `gh api`). |
 
 ## Fix queue
 
-- Issue #3 (https://github.com/Mukundanks/govt-scrapper/issues/3, Low, `documentation`): docstrings out of date after the pipeline and the B-001 fix (`CheckResult.detail` "page URL"; `Raises` of `read_csv` and `append_ledger`; `download_pages` and `check_and_write` docstrings; possible UTF-16 re-save hint). Prompt ID when written: `docs_3_docstrings`, branch `fix/3-docstrings`. Prompt written 2026-12-08 (Ready). Client decided: docstrings only; the UTF-16 hint is not done.
+Empty. New bugs and small fixes go to GitHub Issues (Issue flow).
 
-Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s00_config_checks_2` for O-05 to O-07, merged 2026-12-07 as `a0448bb`. `s00_config_checks_3` for O-09 and O-10, merged 2026-12-07 as `cdf3c1c`.
+Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s00_config_checks_2` for O-05 to O-07, merged 2026-12-07 as `a0448bb`. `s00_config_checks_3` for O-09 and O-10, merged 2026-12-07 as `cdf3c1c`. Issue #3 (docstrings) fixed by `docs_3_docstrings`, PR #8 (`900910e`), 2026-12-08.
 
 ## Session log (newest first)
+
+- 2026-12-08: PR #8 (`fix/3-docstrings`) merged as `900910e`, closing Issue #3; PR #9 (records) merged as `7a016b1`; local `main` equals it. Resume file brought fully up to date at the client's request: current state rewritten for the GitHub way of working, O-30 and O-39 moved to Closed, O-40 opened, Fix queue emptied, a lessons section for the GitHub flow added, resume prompt updated.
 
 - 2026-12-08: PR #7 merged as `bec1699`. `docs_3_docstrings` report reviewed against the real branch: one commit `fdaab40` on `bec1699`, exactly the five files (13 insertions, 2 deletions), all five blob hashes equal the pre-flight, message exact (starts `docs(`, ends `(#3)`, no co-author line), noreply author, no email in tracked files. Scratch clone at `fdaab40`: `uv sync --locked` OK, 4 of 4 PASS, 272 tests. Pre-commit not re-run by the manager. PR text written with `Fixes #3`.
 
@@ -229,8 +239,9 @@ Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s0
 
 ```text
 /sdlc-manager:sdlc-manager You are the manager for lsg-scraper in D:\Study\open_source\scrapper.
-Read RESUME_HERE.md, docs/REQUIREMENTS.md, docs/MISTAKES_AND_DRIFTS.md and
-docs/prompts/README.md and docs/BUG_LOG.md first, then tell me where we are and what is next.
-The repository is public at https://github.com/Mukundanks/govt-scrapper; only I push.
+Read RESUME_HERE.md, docs/REQUIREMENTS.md, docs/MISTAKES_AND_DRIFTS.md,
+docs/prompts/README.md and docs/BUG_LOG.md first, then check GitHub
+(https://github.com/Mukundanks/govt-scrapper: open PRs, Issues, CI) and tell me where we are and what is next.
+Every change reaches main through a PR that I push, open and merge; your records go on a docs/... branch.
 Start with the "Next, in a new chat" list in RESUME_HERE.md, and ask me before deciding anything.
 ```
