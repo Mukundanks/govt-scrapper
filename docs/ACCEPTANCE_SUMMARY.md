@@ -37,7 +37,7 @@
 1. **User-Agent has no repo link.** Spec section 6 says it becomes `lsg-scraper/0.1 (+<repo URL>)` once the project is published. The repo is public, but `sites/lsgkerala_websites.toml` still says `lsg-scraper/0.1`.
 2. **The README is out of date.** It still says "Sprint 0 skeleton. Not working yet." and "Planned use (from Sprint 2)". It also does not show the `recheck` command.
 
-Both are small. Each would be one prompt, run only if the client wants it.
+Both are small. The client asked for a fix: prompt [`s02_publish_readme_user_agent`](prompts/s02_publish_readme_user_agent.md) (Engineer A) covers both.
 
 ## Optional later work (O-37)
 
