@@ -13,6 +13,7 @@ Both stages name the settings file and the key at fault in the error.
 import re
 import string
 import tomllib
+import urllib.parse
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
@@ -38,6 +39,15 @@ _FILE_NAME_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 
 # The one placeholder allowed in a column template.
 _TEMPLATE_FIELD = "text"
+
+# The URL schemes a page may be downloaded from.
+_WEB_SCHEMES = frozenset({"http", "https"})
+
+# The most pages one run may download. Saved page names have three digits
+# (page_000.html to page_999.html, lsg_scraper.fetching.page_cache), so a run
+# can save at most 1000 pages. config may not import fetching (spec section
+# 10), so a test checks that the two limits match.
+MAX_PAGES_LIMIT = 1000
 
 # Ledger change types that do not depend on a column. Must equal the values
 # of lsg_scraper.output.ledger.ChangeType. config may not import output
@@ -358,7 +368,7 @@ def _check_site(config: SiteConfig) -> None:
 
 
 def _check_fetch(config: SiteConfig) -> None:
-    """Rules 2 to 6: page range, limits, waits, retries and URL template."""
+    """Rules 2 to 6, 25 and 26: page range, limits, waits, retries and URLs."""
     fetch = config.fetch
     path = config.source_path
 
@@ -377,6 +387,15 @@ def _check_fetch(config: SiteConfig) -> None:
     # Rule 3: at least one page.
     if fetch.max_pages < 1:
         raise ConfigError(path, "fetch.max_pages", "must be 1 or more")
+
+    # Rule 26: no more pages than the saved page names allow.
+    if fetch.max_pages > MAX_PAGES_LIMIT:
+        raise ConfigError(
+            path,
+            "fetch.max_pages",
+            f"must be {MAX_PAGES_LIMIT} or less (saved page names allow at most "
+            f"{MAX_PAGES_LIMIT} pages)",
+        )
 
     # Rule 4: waits are never negative; a timeout of 0 would mean "no time at all".
     waits = {
@@ -404,6 +423,15 @@ def _check_fetch(config: SiteConfig) -> None:
     # Rule 6: the template must say where the page number goes.
     if "{page_number}" not in fetch.page_url_template:
         raise ConfigError(path, "fetch.page_url_template", "must contain {page_number}")
+
+    # Rule 25: the first page is a web page on a named host.
+    parts = urllib.parse.urlsplit(fetch.first_page_url)
+    if parts.scheme not in _WEB_SCHEMES or not parts.netloc:
+        raise ConfigError(
+            path,
+            "fetch.first_page_url",
+            f"must be an absolute http or https URL, found {fetch.first_page_url!r}",
+        )
 
 
 def _check_table(config: SiteConfig) -> None:

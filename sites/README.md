@@ -22,13 +22,13 @@ checked when the file is loaded (see `src/lsg_scraper/config/`).
 
 | Key | Meaning |
 | --- | --- |
-| `first_page_url` | URL of the first page of the table. |
+| `first_page_url` | URL of the first page of the table. Must be an absolute `http` or `https` URL. |
 | `page_url_template` | Page URL with `{page_number}`. Used only when the Next link is missing. |
 | `fallback_first_page` | First page number of the fallback range. |
 | `fallback_last_page` | Last page number of the fallback range (included). |
 | `next_link_selector` | CSS selector for the pager's Next link. |
 | `last_link_selector` | CSS selector for the pager's Last link. |
-| `max_pages` | Safety maximum of pages in one run. |
+| `max_pages` | Safety maximum of pages in one run, from 1 to 1000 (the limit of saved page names). |
 | `user_agent` | User-Agent header sent with every request. |
 | `delay_seconds` | Wait between two requests. |
 | `jitter_seconds` | Extra random wait, from 0 up to this value. |
