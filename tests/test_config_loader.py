@@ -12,7 +12,8 @@ from lsg_scraper.config import (
     find_site_config,
     load_site_config,
 )
-from lsg_scraper.config.loader import RESERVED_CHANGE_TYPES
+from lsg_scraper.config.loader import MAX_PAGES_LIMIT, RESERVED_CHANGE_TYPES
+from lsg_scraper.fetching.page_cache import PageCache
 from lsg_scraper.output.ledger import ChangeType
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -439,6 +440,50 @@ _RULE_24_ACCEPTED = ["x.csv", "data2", "a"]
 def test_rule_24_names_ending_with_letter_or_digit_are_accepted(tmp_path: Path, value: str) -> None:
     path = _write_modified(tmp_path, _CSV_LINE, f'csv_file_name = "{value}"')
     assert load_site_config(path).output.csv_file_name == value
+
+
+_REAL_FIRST_PAGE_LINE = 'first_page_url = "https://lsgkerala.gov.in/en/website/web?page=%2C%2C%2C0"'
+
+_RULE_25_REFUSED = [
+    "lsgkerala.gov.in/en/website/web",
+    "ftp://lsgkerala.gov.in/en/website/web",
+    "file:///C:/pages/web.html",
+    "https:///en/website/web",
+    "",
+]
+
+
+@pytest.mark.parametrize("url", _RULE_25_REFUSED, ids=_RULE_25_REFUSED)
+def test_rule_25_first_page_url_must_be_absolute_http_or_https(tmp_path: Path, url: str) -> None:
+    path = _write_modified(tmp_path, _REAL_FIRST_PAGE_LINE, f'first_page_url = "{url}"')
+    error = _expect_error(path, "fetch.first_page_url")
+    assert "absolute http or https URL" in str(error)
+
+
+def test_rule_25_plain_http_is_accepted(tmp_path: Path) -> None:
+    url = "http://lsgkerala.gov.in/en/website/web?page=%2C%2C%2C0"
+    path = _write_modified(tmp_path, _REAL_FIRST_PAGE_LINE, f'first_page_url = "{url}"')
+    assert load_site_config(path).fetch.first_page_url == url
+
+
+def test_rule_26_max_pages_above_the_limit_is_refused(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "max_pages = 100", f"max_pages = {MAX_PAGES_LIMIT + 1}")
+    error = _expect_error(path, "fetch.max_pages")
+    assert f"{MAX_PAGES_LIMIT} or less" in str(error)
+
+
+def test_rule_26_max_pages_at_the_limit_is_accepted(tmp_path: Path) -> None:
+    path = _write_modified(tmp_path, "max_pages = 100", f"max_pages = {MAX_PAGES_LIMIT}")
+    assert load_site_config(path).fetch.max_pages == MAX_PAGES_LIMIT
+
+
+def test_rule_26_limit_matches_the_saved_page_names(tmp_path: Path) -> None:
+    # Page indexes start at 0, so a run of MAX_PAGES_LIMIT pages saves the
+    # last page at index MAX_PAGES_LIMIT - 1, and one more page cannot be saved.
+    cache = PageCache(tmp_path, "site", "run")
+    cache.save(MAX_PAGES_LIMIT - 1, "<html></html>")
+    with pytest.raises(ValueError, match="page_index"):
+        cache.save(MAX_PAGES_LIMIT, "<html></html>")
 
 
 # ---------------------------------------------------------------------------
