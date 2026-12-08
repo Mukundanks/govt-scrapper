@@ -171,6 +171,9 @@ def append_ledger(
         LedgerError: If ``entries`` is empty, or the existing ledger has
             another header row or does not end with a line break. Nothing
             is written then.
+        UnicodeDecodeError: If the existing ledger is not valid text in
+            ``encoding`` (a subclass of ``ValueError``). Nothing is written
+            then.
         FileNotFoundError: If the folder of ``path`` does not exist.
         OSError: If reading, writing or moving the file fails.
     """

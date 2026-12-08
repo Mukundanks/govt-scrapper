@@ -114,6 +114,8 @@ def read_csv(path: Path, encoding: str) -> list[Record]:
         FileNotFoundError: If the file does not exist.
         CsvFormatError: If the file is empty, a header name is used twice,
             or a data row has a different number of values than the header.
+        UnicodeDecodeError: If the file is not valid text in ``encoding``
+            (a subclass of ``ValueError``).
     """
     # newline="" lets the csv module handle line breaks inside quoted values.
     with path.open(encoding=encoding, newline="") as handle:

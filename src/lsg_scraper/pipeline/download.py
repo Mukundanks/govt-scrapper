@@ -56,6 +56,9 @@ def download_pages(
             is not requested.
         OSError: If a page cannot be saved.
         FileExistsError: If a page of this run was already saved.
+        ValueError: If ``first_page_url`` is not an absolute ``http`` or
+            ``https`` URL, or the run reaches more than 1000 pages (the
+            limit of saved page names) because ``max_pages`` is higher.
     """
     fetch = config.fetch
 
