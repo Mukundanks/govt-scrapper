@@ -109,7 +109,10 @@ def test_returns_text_and_sends_polite_request() -> None:
     assert client.get_text(URL) == "hello"
     request, timeout, verify = adapter.sent[0]
     assert request.url == URL
-    assert request.headers["User-Agent"] == "lsg-scraper/0.1"
+    assert (
+        request.headers["User-Agent"]
+        == "lsg-scraper/0.1 (+https://github.com/Mukundanks/govt-scrapper)"
+    )
     assert timeout == 30.0
     assert verify is not False
 

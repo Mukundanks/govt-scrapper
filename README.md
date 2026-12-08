@@ -11,7 +11,8 @@ HTML.
 
 ## Status
 
-Sprint 0 skeleton. Not working yet.
+Working. The MVP (Sprint 2) was finished on 2026-12-08: the first site's
+data is in `output/`.
 
 ## Requirements
 
@@ -33,18 +34,28 @@ Runs lint (ruff), format check (ruff), type check (mypy) and tests (pytest):
 uv run python scripts/check.py
 ```
 
-## Planned use (from Sprint 2)
+## Use
 
-Start the local web UI, then press **Start**:
+Start the local web UI, open <http://127.0.0.1:5000/> in a browser, then
+press **Start**:
 
 ```powershell
 uv run lsg-scraper ui
 ```
 
+The UI listens on this computer only. Use `--port` to choose another port.
+
 Or run from the command line:
 
 ```powershell
 uv run lsg-scraper run lsgkerala_websites
+```
+
+To check a saved run again without downloading (for example after a fix),
+give the folder of its saved pages:
+
+```powershell
+uv run lsg-scraper recheck lsgkerala_websites cache/lsgkerala_websites/<run timestamp>
 ```
 
 ## Where output goes
