@@ -8,6 +8,7 @@ page URLs; the pipeline turns a page number into its URL and saved HTML path.
 """
 
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -329,6 +330,52 @@ def _check_required_cells(tables: Sequence[ParsedTable], config: SiteConfig) -> 
     )
 
 
+def _is_clean_text(value: str) -> bool:
+    """Tell whether a value has only single spaces and no control characters.
+
+    Args:
+        value: One value of a record.
+
+    Returns:
+        False if the value has a line break, a tab, a non-breaking space or
+        any other kind of whitespace than one space between words, a space at
+        either end, or a control character; True otherwise.
+    """
+    # str.split() splits on every kind of whitespace, so this is True only
+    # when the words are separated by single plain spaces.
+    if value != " ".join(value.split()):
+        return False
+    # Control characters that are not whitespace, such as NUL or DEL.
+    return not any(unicodedata.category(character) == "Cc" for character in value)
+
+
+def _check_clean_text(records: Sequence[Record], config: SiteConfig) -> CheckResult:
+    """Check 9: no value has a line break, tab, other control character or extra spaces.
+
+    Added by client decision O-45 after the first live run, where 13 names
+    held a line break from the site's HTML.
+
+    Args:
+        records: The output records.
+        config: The site settings.
+
+    Returns:
+        The result named "Clean text". A failed value is named by its
+        record's code and its column.
+    """
+    code_column = config.validation.code_column
+    bad_values = [
+        f"{record[code_column]!r} {column!r}"
+        for record in records
+        for column, value in record.items()
+        if not _is_clean_text(value)
+    ]
+    passed = not bad_values
+    detail = "" if passed else f"Values: {_join_items(bad_values)}"
+    what = "values with line breaks, tabs, control characters or extra spaces"
+    return CheckResult("Clean text", passed, f"0 {what}", f"{len(bad_values)} {what}", detail)
+
+
 def run_checks(
     tables: Sequence[ParsedTable], records: Sequence[Record], config: SiteConfig
 ) -> ValidationReport:
@@ -346,8 +393,10 @@ def run_checks(
     6. "Code pattern": every code fully matches ``code_pattern``.
     7. "Unique <column>": one result per ``unique_columns`` name.
     8. "Required cells": no ``required_non_empty_headers`` cell is empty.
+    9. "Clean text": no value has a line break, tab, other control character
+       or extra spaces (client decision O-45).
 
-    Checks 1 to 3 and 8 read the tables; checks 4 to 7 read the records.
+    Checks 1 to 3 and 8 read the tables; checks 4 to 7 and 9 read the records.
     A failed check's detail names pages by number, counted from 1, and lists
     what is wrong (at most ``MAX_LISTED_ITEMS`` items per list).
 
@@ -369,5 +418,6 @@ def run_checks(
         _check_code_pattern(records, config),
         *_check_unique_columns(records, config),
         _check_required_cells(tables, config),
+        _check_clean_text(records, config),
     ]
     return ValidationReport(results=tuple(results))

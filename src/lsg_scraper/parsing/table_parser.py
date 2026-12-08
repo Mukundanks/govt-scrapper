@@ -27,10 +27,13 @@ class ParsedTable:
 
 
 def _cell_text(cell: Tag) -> str:
-    """Return a cell's visible text with leading and trailing whitespace removed.
+    """Return a cell's visible text, with its whitespace as a browser shows it.
 
-    For a link this is the link's visible text, not its href. Whitespace
-    inside the text is kept as it is (spec C-01).
+    For a link this is the link's visible text, not its href. Every run of
+    whitespace inside the text (spaces, tabs, line breaks, non-breaking
+    spaces) becomes one space, and whitespace at both ends is removed (spec
+    C-01, changed by client decision O-45). Some names on the live site hold
+    a line break in their HTML, which a browser shows as one space.
 
     Args:
         cell: A ``<th>`` or ``<td>`` element.
@@ -38,7 +41,9 @@ def _cell_text(cell: Tag) -> str:
     Returns:
         The cell's text.
     """
-    return cell.get_text().strip()
+    # str.split() without an argument splits on every kind of whitespace and
+    # drops the empty parts, so joining with " " leaves single spaces only.
+    return " ".join(cell.get_text().split())
 
 
 def parse_table(html: str, table_selector: str) -> ParsedTable:
@@ -51,9 +56,10 @@ def parse_table(html: str, table_selector: str) -> ParsedTable:
     and must have as many cells as there are headers. Rows of a table nested
     inside a cell are not counted. An empty ``<tbody>`` gives no rows.
 
-    A cell's text is its visible text with leading and trailing whitespace
-    removed; whitespace inside the text is kept (spec C-01). For a link cell
-    this is the link's visible text, not its href.
+    A cell's text is its visible text, with every run of whitespace inside it
+    turned into one space and whitespace at both ends removed (spec C-01,
+    changed by client decision O-45). For a link cell this is the link's
+    visible text, not its href.
 
     Args:
         html: The full HTML of one page.

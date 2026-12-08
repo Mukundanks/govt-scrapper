@@ -25,6 +25,7 @@ REAL_NAMES = [
     "Code pattern",
     "Unique Localbody Code",
     "Required cells",
+    "Clean text",
 ]
 
 
@@ -210,3 +211,39 @@ def test_no_pages_and_no_records() -> None:
     assert not report.passed
     assert _result(report, "Total rows").found == "0"
     assert _result(report, "Serial numbers").passed
+
+
+CLEAN_EXPECTED = "0 values with line breaks, tabs, control characters or extra spaces"
+
+
+def _record(name: str, code: str = "G000001", website: str = "https://a.example/") -> Record:
+    return {"Slno": "1", "Localbody Name": name, "Localbody Code": code, "Website": website}
+
+
+def test_values_with_line_breaks_or_extra_spaces_are_named() -> None:
+    records = [
+        _record("Kalikavu\r\n Block Panchayat", code="B100200"),
+        _record("Name  2", code="G000002", website="https://b.example/ "),
+        _record("Name 3", code="G000003"),
+    ]
+    report = run_checks([], records, SMALL_CONFIG)
+    assert _result(report, "Clean text") == CheckResult(
+        "Clean text",
+        False,
+        CLEAN_EXPECTED,
+        "3 values with line breaks, tabs, control characters or extra spaces",
+        "Values: 'B100200' 'Localbody Name', 'G000002' 'Localbody Name', 'G000002' 'Website'",
+    )
+
+
+def test_tabs_odd_spaces_and_control_characters_are_not_clean() -> None:
+    for bad in ("a\tb", "a\u00a0b", "a\x00b", "a\u2028b", " a", "a\x7f", ""):
+        report = run_checks([], [_record(bad)], SMALL_CONFIG)
+        assert _result(report, "Clean text").passed is (bad == ""), repr(bad)
+
+
+def test_clean_values_pass() -> None:
+    report = run_checks([], [_record("അടാട്ട് Grama Panchayat")], SMALL_CONFIG)
+    assert _result(report, "Clean text") == CheckResult(
+        "Clean text", True, CLEAN_EXPECTED, CLEAN_EXPECTED, ""
+    )
