@@ -1,0 +1,76 @@
+# CI: runs on every pull request to main and on every push to main.
+# - checks: the project's check script (ruff, ruff format, mypy, pytest) on Windows and Linux.
+# - gitleaks: a secret scan of the whole git history.
+#
+# Security rules (see RESUME_HERE.md, O-35 to O-38):
+# - The job token can only read the repository (permissions below).
+# - Every action is pinned by its full commit hash; the comment names the release.
+# - The gitleaks program is one fixed release, and its SHA-256 is checked before it runs.
+# - No secrets are used, and the trigger is pull_request (never pull_request_target).
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.13"
+          enable-cache: false
+
+      - name: Install Python and the locked dependencies
+        run: uv sync --locked
+
+      - name: Run the check script
+        run: uv run python scripts/check.py
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.21.2"
+      GITLEAKS_SHA256: "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba"
+    steps:
+      - name: Check out the code with its whole history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download gitleaks and check its SHA-256
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --silent --show-error --fail --location --output gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf gitleaks.tar.gz gitleaks
+
+      - name: Scan the whole git history for secrets
+        run: $RUNNER_TEMP/gitleaks git --redact --no-banner --verbose .
