@@ -2,9 +2,87 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>lsg-scraper</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-  <p>Web UI arrives in Sprint 2.</p>
+  <header>
+    <h1>lsg-scraper</h1>
+    <p>Download the local body list of a site, check the counts and save it as a CSV file.</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <label for="site-select">Site</label>
+      <select id="site-select">
+        {% for site_id in site_ids %}
+        <option value="{{ site_id }}">{{ site_id }}</option>
+        {% endfor %}
+      </select>
+      <button id="start-button" type="button"{% if not site_ids %} disabled{% endif %}>Start</button>
+      {% if not site_ids %}
+      <p class="error">No site settings files were found in the sites folder.</p>
+      {% endif %}
+      <p id="start-error" class="error" hidden></p>
+    </section>
+
+    <section aria-live="polite">
+      <h2>Status</h2>
+      <p id="status-text" class="status">Waiting</p>
+      <ul>
+        <li>Pages: <span id="pages-progress"></span></li>
+        <li>Rows: <span id="rows-progress"></span></li>
+        <li>Current page: <span id="current-url" class="url"></span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Count check</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Letter</th>
+            <th>Expected</th>
+            <th>Found</th>
+            <th>Match</th>
+          </tr>
+        </thead>
+        <tbody id="count-body"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Checks</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Result</th>
+            <th>Expected</th>
+            <th>Found</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody id="check-body"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Result</h2>
+      <pre id="result-message"></pre>
+    </section>
+
+    <section>
+      <h2>Data</h2>
+      <div class="table-scroll">
+        <table>
+          <thead id="data-head"></thead>
+          <tbody id="data-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
