@@ -1,6 +1,6 @@
 # Bug log
 
-Every bug is recorded here with the next ID (B-001, B-002, ...). Nothing is deleted; corrections go under the entry. After the first push to GitHub, new bugs move to GitHub Issues and the Issue number is written in the table.
+Every bug is recorded here with the next ID (B-001, B-002, ...). Nothing is deleted; corrections go under the entry. Since 2026-12-08 (O-31 to O-34) new bugs are tracked only as GitHub Issues at https://github.com/Mukundanks/govt-scrapper/issues: this log is history and gets no new rows. The Issue number replaces the B-ID in prompt IDs, branch names and commit messages (see "Issue flow" in `RESUME_HERE.md`). The severity scale below is still used in each Issue's body.
 
 Severity: Critical (wrong data could be written or published, or a security weakness), High (a check fails, the build is blocked or a module cannot be used), Medium (wrong result with a workaround), Low (cosmetic, wording or docs).
 

@@ -20,11 +20,13 @@ Manager's handoff file for lsg-scraper. Update after every step so a new chat ca
 - From now on, anything that reaches `main` must also be pushed to `origin` by the client; the manager never pushes.
 - **Pull-request workflow, decided by the client 2026-12-08 (O-26 to O-29):** every prompt's branch reaches `main` only through a GitHub pull request. Engineers commit locally as before and never push; the client pushes the branch and opens the PR; the manager reviews; the client merges on GitHub with "Create a merge commit". Manager records go through their own `docs/...` branch and PR. `main` gets a ruleset (no direct push, no force push, no deletion, PR required with 0 approvals). See "Pull-request flow" under Team and process.
 - Local leftovers the client may clean up: the worktree `D:\Study\open_source\scrapper_worktrees\s02_publish_licence_authors` (merged; remove after its session is closed); the two pair logs in `D:\Study\open_source\scrapper_worktrees\`; the mirror backup `D:\Study\open_source\scrapper_backup_before_rewrite.git` (holds the old personal email: never push it; delete when no longer needed). The 15 local branches stay local (all merged; not pushed).
-- No prompt running. Open item O-30 (client sets the `main` ruleset and merge settings on GitHub). Fix queue: one later small docs prompt (see Fix queue).
+- PR #1 (`docs/manager-pr-workflow`) merged on GitHub as `1bb9976` (2026-12-08), the first change through a pull request.
+- **Bugs as GitHub Issues, decided by the client 2026-12-08 (O-31 to O-34):** bugs and small fixes are tracked as Issues; the Issue number replaces the B-ID; the client creates each Issue from the manager's text; `docs/BUG_LOG.md` is history only. See "Issue flow" under Team and process.
+- No prompt running. Open item O-30 (one gap left in the ruleset). The Fix queue docs item is drafted as the first Issue, waiting for the client to create it.
 - Sprint 2 way of working, decided by the client 2026-12-07 (D-003, O-23 to O-25): both engineers work together, pipeline first (done), then `web`. Each owns files on their own branch, they talk directly (session to session) and each keeps a log file outside git, they review each other's code, report bugs to the owner, merge each other's branch (`git merge --no-ff` of the partner's branch only), and send anything outside scope to the client as a change request, which the manager checks against the project rules and security policy.
 - **Next, in a new chat, in this order** (each needs the client's decision first):
-  1. ~~**Pull-request workflow**~~ Decided 2026-12-08 (O-26 to O-29). Left: the client sets the ruleset (O-30), then pushes and merges the first PR, `docs/manager-pr-workflow` (this records change).
-  2. **Bugs as GitHub Issues** (the sdlc-manager skill's flow after the first push): no bugs are open (B-001 closed). Ask how the Issue number goes into prompt IDs, branch names and commit messages. Consider turning the Fix queue docs item into the first Issue.
+  1. ~~**Pull-request workflow**~~ Decided 2026-12-08 (O-26 to O-29); first PR merged. Left: fix the ruleset target (O-30).
+  2. ~~**Bugs as GitHub Issues**~~ Decided 2026-12-08 (O-31 to O-34). Left: the client creates the first Issue (the Fix queue docs item) from the manager's draft; the manager then writes its prompt when the client asks.
   3. **CI on GitHub** (security section of the skill): there is no `.github/` yet. Propose a workflow that runs `scripts/check.py` and gitleaks on every PR, with minimal permissions and actions pinned by commit hash. Needs a prompt and the client's approval.
   4. **The `web` phase prompts**, both engineers together under the pairing rules (D-003); the manager proposes the split (spec sections 7 and 10) and asks open questions first. The first live run stays the client's, from the web UI, after Sprint 2.
 - Notes carried from the pipeline into `web`: (1) The UI shows the run's one `ProgressSnapshot` (status text, pages done and total, counts, check results, `result_message`); `run_site` and `recheck_saved_run` never raise for a failed run and return a `RunResult`. (2) A failure message can have several lines (one per page); the status shows only the first line, the full message is in `result_message`. (3) Known gap, accepted: if the CSV is written and then the ledger cannot be, the run fails with a message that says so. (4) Robots.txt that cannot be read stops the run (O-25). (5) Folder timestamps are `%Y-%m-%dT%H-%M-%S` in the settings offset; ledger timestamps are ISO with offset.
@@ -92,6 +94,15 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 - Known trap added (M-006): any prompt that lists errors to catch around a file read must include decoding errors (`UnicodeDecodeError`), and the pre-flight tests bytes that are not valid text for every file the code reads.
 - `git merge --no-ff --no-edit <partner branch>` counts as "the default merge message".
 
+## Issue flow (from 2026-12-08, O-31 to O-34)
+
+1. Bugs and small fixes (Fix queue items) become GitHub Issues. Feature prompts are tracked in the prompt ledger only.
+2. The client brings a bug as before (what was run, expected, actual, commit). The manager finds the owner module and writes the Issue text to a file: title, labels (`bug` or `documentation`), and a body with owner module, severity (Critical, High, Medium, Low, as in `docs/BUG_LOG.md`), commit when found, expected, actual, reproduction. The client creates it with the `gh issue create` command the manager gives. The manager does not post on GitHub.
+3. The Issue number replaces the B-ID. For Issue #12 in `pipeline`: prompt ID `bug_12_pipeline`, branch `fix/12-pipeline-<short-name>`, commit subject ends with `(#12)`. A docs-only Issue uses prompt ID `docs_12_<short-name>` and branch `fix/12-<short-name>` (`docs/...` branches stay for manager records).
+4. The PR body (written by the manager) contains `Fixes #12`, so merging the PR closes the Issue.
+5. `docs/BUG_LOG.md` keeps B-001 as history and gets no new rows. The prompt ledger still lists every prompt, with the Issue number in its Task column.
+6. Everything else in the bug flow is unchanged: one prompt, fresh session, regression test written first, review, merge through a PR.
+
 ## Setup (Windows)
 
 1. Install uv: `py -m pip install --user uv`, then `uv --version` in a new PowerShell window.
@@ -102,7 +113,7 @@ See `docs/REQUIREMENTS.md` section 15 (client answers) and section 14 (C-01 to C
 
 | ID | Item | Status |
 | --- | --- | --- |
-| O-30 | Set on GitHub (the manager does not change repository settings): (a) Settings > General > Pull Requests: allow merge commits only (untick squash and rebase); tick "Automatically delete head branches". (b) Settings > Rules > Rulesets > New branch ruleset: name `protect-main`, enforcement Active, target the default branch, empty bypass list; tick "Restrict deletions", "Block force pushes", "Require a pull request before merging" with 0 required approvals (a sole maintainer cannot approve their own PR). Leave "Require linear history" off (it would block merge commits). Add "Require status checks" only after CI exists. | Open |
+| O-30 | Set on GitHub (the manager does not change repository settings): (a) Settings > General > Pull Requests: allow merge commits only (untick squash and rebase); tick "Automatically delete head branches". (b) Settings > Rules > Rulesets > New branch ruleset: name `protect-main`, enforcement Active, target the default branch, empty bypass list; tick "Restrict deletions", "Block force pushes", "Require a pull request before merging" with 0 required approvals (a sole maintainer cannot approve their own PR). Leave "Require linear history" off (it would block merge commits). Add "Require status checks" only after CI exists. | Open. Checked 2026-12-08 with `gh api`: merge settings correct (merge commits only, head branches deleted); ruleset `protect-main` is active with deletion, force-push and PR rules and an empty bypass list, **but its target list is empty, so it protects no branch**. Fix: edit the ruleset, Target branches > Add target > Include default branch, save. Optional: under the PR rule, allow only the "Merge" method. |
 
 ## Closed items
 
@@ -139,14 +150,20 @@ All decided by the client on 2026-12-06, accepting the manager's recommendation.
 | O-27 | Pull requests: merge style on GitHub? | Client chose (as recommended): merge commit, as now; every engineer commit and its prompt ID stay in history. |
 | O-28 | Protect `main` on GitHub? | Client chose (as recommended): yes, a PR is required (ruleset set by the client, O-30). |
 | O-29 | How do manager records reach `main`? | Client chose (as recommended): their own `docs/...` branch and PR. |
+| O-31 | Issues: how does the Issue number appear in prompt ID, branch and commit? | Client chose (as recommended, 2026-12-08): it replaces the B-ID (`bug_12_pipeline`, `fix/12-pipeline-...`, subject ends `(#12)`, PR body `Fixes #12`). |
+| O-32 | Issues: who creates them? | Client chose (as recommended): the client, from the manager's text and command. |
+| O-33 | Issues: which work gets one? | Client chose (as recommended): bugs and small fixes only; features stay in the prompt ledger. |
+| O-34 | Issues: what happens to `docs/BUG_LOG.md`? | Client chose (as recommended): history only, no new rows. |
 
 ## Fix queue
 
-- Later small docs prompt (Low, not bugs): the `CheckResult.detail` docstring example ("page URL"); the `Raises` sections of `read_csv` and `append_ledger` and the `download_pages` docstring do not list `UnicodeDecodeError` / `ValueError`; `check_and_write`'s docstring could mention files that cannot be read as text. Possible wording improvement: suggest re-saving a UTF-16 CSV as UTF-8.
+- Later small docs prompt (Low, not bugs; drafted 2026-12-08 as the first Issue, to be created by the client; the Issue then replaces this line): the `CheckResult.detail` docstring example ("page URL"); the `Raises` sections of `read_csv` and `append_ledger` and the `download_pages` docstring do not list `UnicodeDecodeError` / `ValueError`; `check_and_write`'s docstring could mention files that cannot be read as text. Possible wording improvement: suggest re-saving a UTF-16 CSV as UTF-8.
 
 Done: `s00_config_checks` for O-03 and O-04, merged 2026-12-06 as `14309fd`. `s00_config_checks_2` for O-05 to O-07, merged 2026-12-07 as `a0448bb`. `s00_config_checks_3` for O-09 and O-10, merged 2026-12-07 as `cdf3c1c`.
 
 ## Session log (newest first)
+
+- 2026-12-08: PR #1 merged as `1bb9976`; local `main` matches. Manager checked the GitHub settings with `gh api`: merge settings right, but the `protect-main` ruleset targets no branch (O-30 left open with the fix). Client decided bugs as Issues (O-31 to O-34, all as recommended). Manager checked the Fix queue docs item against the files (`checks.py` line 36 still says "page URL") and drafted it as the first Issue. Records on `docs/manager-issues`.
 
 - 2026-12-08: New chat. Manager checked: `main` = `origin/main` = `2fec453`, clean tree, no `.github/`, no PRs or Issues on GitHub; worktree `s02_publish_licence_authors` still present. Client decided the pull-request workflow (O-26 to O-29, all as recommended); O-30 opened for the GitHub settings. Records committed on `docs/manager-pr-workflow` in the manager's worktree, to be the first PR.
 
