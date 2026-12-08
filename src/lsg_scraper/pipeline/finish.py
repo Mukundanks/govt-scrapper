@@ -169,7 +169,9 @@ def check_and_write(
     Returns:
         The outcome. A failed result writes nothing, except in the one case
         where the CSV was written and then the ledger could not be. Nothing
-        is raised for bad data or for a file that cannot be written.
+        is raised for bad data, for a file that cannot be written, or for a
+        previous CSV or ledger that is not valid text in the settings'
+        encoding.
     """
     # a. Read the tables. The first page that cannot be read stops the run.
     snapshot.status_text = "Reading tables"

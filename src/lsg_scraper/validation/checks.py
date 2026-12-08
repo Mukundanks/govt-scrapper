@@ -33,7 +33,8 @@ class CheckResult:
         passed: True if the check passed.
         expected: What was expected, as text.
         found: What was found, as text.
-        detail: Extra help when the check failed (for example a page URL).
+        detail: Extra help when the check failed, for example the numbers of
+            the pages at fault or the repeated values. Empty when it passed.
     """
 
     name: str
