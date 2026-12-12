@@ -2,7 +2,7 @@
 
 A small Python tool that downloads HTML tables from public web pages, politely,
 and saves them as a CSV file. It has a simple local web UI that shows a run's
-progress.
+progress. This will be merged with another tool which is in progress
 
 The first site is the list of local body websites on
 [lsgkerala.gov.in](https://lsgkerala.gov.in/en/website/web). More sites can be
