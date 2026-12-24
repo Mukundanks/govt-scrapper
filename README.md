@@ -7,7 +7,7 @@ progress. This will be merged with another tool which is in progress
 The first site is the list of local body websites on
 [lsgkerala.gov.in](https://lsgkerala.gov.in/en/website/web). More sites can be
 added later with a settings file, as long as the table is in the page's plain
-HTML.
+HTML. At the moment, the scrapper only reads very few information. 
 
 ## Status
 
