@@ -7,12 +7,30 @@ progress. This will be merged with another tool which is in progress.
 The first site is the list of local body websites on
 [lsgkerala.gov.in](https://lsgkerala.gov.in/en/website/web). More sites can be
 added later with a settings file, as long as the table is in the page's plain
-HTML. At the moment, the scrapper only reads very few information. 
+HTML. At the moment, the scraper reads only the name, code and website of each
+local body.
 
 ## Status
 
 Working. The MVP (Sprint 2) was finished on 2026-12-08: the first site's
 data is in `output/`.
+
+## Next: Stage 2 (planned, not built yet)
+
+Stage 2 will use the list of 1200 local bodies to find the reports each one
+publishes on its own website.
+
+- **First documents:** Annual Financial Statements (AFS), for every year
+  available. Other report types come later.
+- **Order of work:** district panchayats, municipalities and corporations first,
+  then the other local bodies.
+- **Output:** a CSV of the documents found, and the downloaded PDFs.
+- **Progress:** the web UI will show which of the 1200 local bodies have been
+  read.
+
+The websites do not follow one standard. Page names, languages and file
+locations differ, and some have no documents. Stage 2 starts with a survey of
+these differences.
 
 ## Requirements
 
